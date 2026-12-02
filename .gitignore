@@ -1,0 +1,26 @@
+# dot files (desktop metadata, editor and agent configuration)
+.*
+!.gitignore
+!Codes/deblurring/.gitignore
+
+# generated numerical output
+results/
+!Codes/deblurring/outputs/results/
+Codes/banknote/data/*/
+Codes/deblurring/outputs/formal_sampling/
+Codes/deblurring/outputs/prepared/
+Codes/deblurring/outputs/reference/
+Codes/deblurring/outputs/reference_run/
+Codes/deblurring/outputs/smoke/
+*.npz
+*.npy
+!Codes/deblurring/data/camera_original.npy
+*.f32
+*.f64
+*.eqx
+*.partial
+
+# Python
+__pycache__/
+.pytest_cache/
+*.pyc

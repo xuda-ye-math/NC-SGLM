@@ -1,0 +1,679 @@
+\documentclass{article}
+
+\usepackage[letterpaper, margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage[amsmath,thmmarks]{ntheorem}
+\usepackage{authblk}
+\usepackage{xcolor}
+\usepackage{comment}
+\definecolor{darkgreen}{rgb}{0.0,0.5,0.0}
+\usepackage[colorlinks,linkcolor=red,citecolor=darkgreen,urlcolor=blue,hypertexnames=false]{hyperref}
+\hypersetup{
+  pdftitle={Nonconvex Stochastic Gradient Sampling at Second Order Accuracy via Noise Correction},
+}
+\usepackage[numbers,square,comma,sort&compress]{natbib}
+
+\newcommand{\Le}{\leqslant}
+\newcommand{\Ge}{\geqslant}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\D}{\mathrm{d}}
+\newcommand{\widebar}[1]{\overline{#1}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{assumption}{Assumption}
+\newenvironment{proof}[1][Proof]{\par\medskip\noindent\textit{#1.}\ }{\hfill$\square$\par\medskip}
+
+\numberwithin{equation}{section}
+
+\title{Nonconvex Stochastic Gradient Sampling at Second Order Accuracy via Noise Correction}
+\author[1]{Xuda Ye}
+\author[2]{Yuliang Wang}
+\author[1]{Guang Lin}
+\author[1]{Cindy Xiangrui Kong}
+\affil[1]{Department of Mathematics, Purdue University, West Lafayette, IN 47907}
+\affil[2]{Department of Mathematics, Duke University, Durham, NC 27708}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We build a class of stochastic gradient integrators with second order accuracy via noise correction. The integrators multiply the injected Gaussian noise of the stochastic gradient Leimkuhler--Matthews (SGLM) integrator by a noise factor, obtained by applying a scalar function, the noise corrector, to the eigenvalues of an estimate of the covariance of the batch gradient from the same batch. For nonconvex potentials that are strongly convex outside a ball, every noise corrector satisfying a polynomial bound and every batch size $P \Ge 2$, we prove that the numerical bias is of second order in the step size $h$ and that the mean square error of the time average of $N$ samples is bounded by a constant times $(Nh)^{-1} + h^4$. Under Gaussian gradient noise and an additional polynomial bound on the square of the noise corrector, we separate the coefficient of $h^2$ in the numerical bias into explicit terms from discretization and noise correction. In a Bayesian image deblurring problem, the noise correction reduces the errors of SGLM.
+
+\medskip
+\noindent\textbf{Keywords:} overdamped Langevin dynamics, stochastic gradient, noise correction, discrete Poisson equation, numerical bias, mean square error.
+
+\smallskip
+\noindent\textbf{MSC 2020:} 65C30, 60H35, 65C40.
+\end{abstract}
+
+\section{Introduction}
+\label{sec: intro}
+
+Sampling from a target distribution $\pi(x) \propto e^{-U(x)}$ on $\mathbb R^d$ is a basic task in Bayesian inference and statistical physics. When $U$ is a sum over a large data set, only a stochastic gradient $g(x;\xi)$ is affordable, an unbiased estimator of $\nabla U(x)$ computed from a random sample $\xi$ such as a mini-batch. The most popular sampler of this kind is stochastic gradient Langevin dynamics (SGLD) \citep{welling2011bayesian}, the Euler--Maruyama discretization of the overdamped Langevin dynamics with $g$ in place of $\nabla U$. With a step size $h$, the numerical invariant distribution of SGLD, the distribution of its samples in the stationary state, has a bias of first order in $h$ \citep{vollmer2016exploration} with two sources \citep[Corollary~3]{ye2026sglm}: the stochastic gradient error, caused by the gradient noise $g(x;\xi) - \nabla U(x)$, and the discretization error of Euler--Maruyama, which is of first order even with the full gradient \citep{talay1990expansion}.
+
+The stochastic gradient Leimkuhler--Matthews (SGLM) integrator of our earlier work \citep{ye2026sglm} keeps the second order discretization error of the Leimkuhler--Matthews (LM) integrator \citep{leimkuhler2013rational}, and its bias of first order comes from the gradient noise alone. Removing this bias requires a compensation for the gradient noise. The noise corrections studied earlier keep a discretization error of first order or are analyzed only formally, and a bias of second order with stochastic gradients has been obtained only for finite-sum potentials or for a constant covariance of the gradient noise; Section~\ref{sec: related} reviews these works.
+
+We present a general noise correction approach that removes the bias of first order of SGLM. At each step, the batch gradient is the average of $P$ independent stochastic gradients, its covariance is estimated from the same batch, and the injected Gaussian noise is multiplied by a noise factor, obtained by applying a scalar function, the noise corrector, to the eigenvalues of this estimate. The resulting noise-corrected SGLM (NC-SGLM) integrators use twice as many stochastic gradients per step as SGLD with the same batch size. The error analysis requires the noise corrector to satisfy only two explicit bounds, which together form the polynomial bound, and needs no global bound on the covariance of the gradient noise. To the best of our knowledge, our results are the first to establish second order accuracy with a batch covariance correction.
+
+Our proof is built upon the modified discrete Poisson equation developed in \citep{ye2026sglm}. The proof requires the potential $U$ to be strongly convex only outside a ball and the moments of the stochastic gradient to grow at most linearly in $|x|$, together with regularity conditions. The test function $f$ has bounded derivatives of orders $1$ to $4$, while \citep{ye2026sglm} treats Lipschitz test functions. Under these conditions, for every noise corrector satisfying the polynomial bound and every batch size $P \Ge 2$, Theorem~\ref{thm: mse} bounds the mean square error (MSE) of the time average of $N$ samples $(Z_k)_{k \Ge 0}$ of NC-SGLM,
+\begin{equation}
+    \mathbb E \Biggl[ \biggl| \frac1N \sum_{k=0}^{N-1} f(Z_k) - \pi(f) \biggr|^2 \Biggr] \Le C \Bigl( \frac{1}{Nh} + h^4 \Bigr) ,
+    \label{eq: intro mse}
+\end{equation}
+where $\pi(f) := \int_{\mathbb R^d} f\, \D\pi$ and the constant $C$ does not depend on $N$, $h$, $P$ or the noise corrector. An MSE of $\varepsilon^2$ is then reached with $N$ of order $\varepsilon^{-5/2}$, against $\varepsilon^{-3}$ for SGLD \citep[Theorem~9]{vollmer2016exploration}, which makes NC-SGLM advantageous when a high accuracy is desired. Theorem~\ref{thm: uniform weak} bounds the weak error of NC-SGLM against the overdamped Langevin dynamics uniformly in time. Theorem~\ref{thm: bias} expands the numerical bias $\pi_h(f) - \pi(f)$, where $\pi_h$ is the distribution of the samples of NC-SGLM in the stationary state,
+\begin{equation}
+    \bigl| \pi_h(f) - \pi(f) - h^2\, \mathsf K^{\mathrm{LM}}(f) \bigr| \Le C \Bigl( \frac{h^2}{P} + h^3 \Bigr) ,
+    \label{eq: intro bias}
+\end{equation}
+where $\mathsf K^{\mathrm{LM}}(f)$ is the coefficient of $h^2$ in the numerical bias of LM with the full gradient. Under Gaussian gradient noise and an additional polynomial bound on the square of the noise corrector, Theorem~\ref{thm: gaussian bias} gives the coefficient of $h^2$ explicitly,
+\begin{equation}
+    \lim_{h \to 0} \frac{\pi_h(f) - \pi(f)}{h^2} = \mathsf K^{\mathrm{LM}}(f) + \frac1P\, \mathsf K^{\mathrm{SG}}(f) ,
+    \label{eq: intro gaussian}
+\end{equation}
+with a coefficient $\mathsf K^{\mathrm{SG}}(f)$ given by the covariance of the gradient noise. The noise corrector of the covariance-corrected SGLD (CC-SGLD) \citep{das2023utilising} does not satisfy the polynomial bound, and Theorems~\ref{thm: mse}, \ref{thm: uniform weak} and~\ref{thm: bias} extend to the corresponding NC-SGLM integrator when the moments of the gradient noise are bounded uniformly in $x$. The second order accuracy at every batch size $P \Ge 2$ is a limit behavior as $h \to 0$; at a finite step size, the accuracy of NC-SGLM is formally related to the probability of capping, the probability that an eigenvalue of the covariance estimate exceeds $2/h$.
+
+Section~\ref{sec: related} reviews the related works. Section~\ref{sec: integrator} introduces NC-SGLM and the noise correctors and analyzes the bias formally. Section~\ref{sec: results} states the main theorems and compares NC-SGLM with SGLM, and Section~\ref{sec: experiments} presents the numerical experiments. Section~\ref{sec: conclusion} concludes, and the proofs are in the appendices.
+
+\section{Related works}
+\label{sec: related}
+
+Variance reduction \citep{dubey2016variance, chatterji2018theory, baker2019control} reduces the stochastic gradient error of SGLD. A noise correction compensates for the gradient noise by reducing the injected noise, with the covariance of the gradient noise in the modified SGLD \citep{vollmer2016exploration} or with an estimate of it from an independent batch in CC-SGLD \citep{das2023utilising}. Stochastic gradient Fisher scoring (SGFS) \citep{ahn2012bayesian} reduces the injected noise with an online average of the empirical covariance of the batch gradients. These variants of SGLD keep the Euler--Maruyama step and its first order discretization error.
+
+For the underdamped Langevin dynamics, stochastic gradient Hamiltonian Monte Carlo (SGHMC) \citep{chen2014stochastic} corrects the injected noise in a scheme of Euler type, and the stochastic gradient UBU (SG-UBU), built on the UBU integrator \citep{sanz2021wasserstein}, has a bias of first order caused by the gradient noise \citep{paulin2026theoretical, lu2025mse}. A bias of second order with stochastic gradients has been obtained only in very special settings. For finite-sum potentials under global convexity, SG-UBU attains it with a forward and a backward sweep over mini-batches of the summands \citep{paulin2025sampling}, and variance-reduced variants of SG-UBU attain it at step sizes below a threshold \citep{lu2025mse}. Adaptive Langevin dynamics attains a bias of second order when the covariance of the gradient noise is constant \citep{sekkat2023minibatching}. These constructions rely on the finite-sum structure of $U$ or on a constant covariance, and do not apply to a general stochastic gradient $g(x;\xi)$.
+
+Apart from these settings, most stochastic gradient integrators studied earlier have a bias of first order, which comes from the stochastic gradient error, the discretization error, or both. In contrast, the noisy gradient integrator (NOGIN) \citep{matthews2018langevin} is a pioneering work that combines a second order discretization of the underdamped Langevin dynamics with a correction of the momentum damping according to the gradient noise. However, the derivation of its bias of second order in $h$ is formal and assumes that the covariance of the gradient noise is known exactly.
+
+A parallel line of work bounds the number of queries to a stochastic or noisy oracle needed to reach a prescribed accuracy \citep{chatterji2022oracle, dalalyan2017user, durmus2019analysis, cheng2018underdamped, huang2024faster, roy2022stochastic, chen2026stochastic}. In these works, the step size, the batch size and the number of iterations are set from the target accuracy and from the constants of the problem, such as the smoothness constant of $U$ and the variance of the gradient noise. In contrast, NC-SGLM is an explicit update whose definition involves no constant of $U$ or of the gradient noise, and the user chooses only the step size, the batch size and the noise corrector.
+
+\section{Noise correction in the SGLM integrator}
+\label{sec: integrator}
+
+This section introduces the noise correction of SGLM with a general noise corrector, together with four choices of the noise corrector.
+The stochastic gradient $g(x;\xi)$ satisfies the unbiasedness condition $\mathbb E_\xi[g(x;\xi)] = \nabla U(x)$, where $\xi$ is the random variable that carries the randomness of the stochastic gradient, and $\mathbb E_\xi$ is the expectation over $\xi$ at fixed $x$.
+
+\subsection{SGLD and SGLM for the overdamped Langevin dynamics}
+\label{subsec: sgld}
+
+The overdamped Langevin dynamics
+\begin{equation}
+    \D X_t = -\nabla U(X_t)\, \D t + \sqrt2\, \D B_t ,
+    \label{eq: overdamped langevin}
+\end{equation}
+with $(B_t)_{t \Ge 0}$ a standard Brownian motion in $\mathbb R^d$, has the invariant distribution $\pi$. For a batch size $P \Ge 2$, we draw a batch $\bm\xi := \bigl( \xi^{(1)}, \dots, \xi^{(P)} \bigr)$ of $P$ independent copies of $\xi$, and form the batch gradient,
+\begin{equation}
+	\hat g_P(x;\bm\xi) := \frac1P \sum_{p=1}^P g(x;\xi^{(p)}) \in \mathbb R^d,
+	\label{eq: batch gradient}
+\end{equation}
+where the hat and the subscript $P$ distinguish it from a single stochastic gradient $g(x;\xi)$.
+
+Let $h > 0$ be the step size, and let $(\bm\xi_k)_{k \Ge 0}$ be batches and $(\chi_k)_{k \Ge 0}$ be vectors drawn from $\mathcal N(0, I_d)$ with $I_d$ the $d \times d$ identity matrix, all mutually independent. SGLD is the Euler--Maruyama discretization of \eqref{eq: overdamped langevin} with the batch gradient in place of $\nabla U$,
+\begin{equation}
+    Z_{k+1} = Z_k - h\, \hat g_P(Z_k;\bm\xi_k) + \sqrt{2h}\, \chi_k .
+    \label{eq: sgld}
+    \tag{SGLD}
+\end{equation}
+
+SGLM is the stochastic gradient version of the LM integrator \citep{leimkuhler2013rational}, and is studied as a variant of SGLD in \citep{ye2026sglm}. Its samples use each Gaussian vector in two consecutive steps,
+\begin{equation*}
+    Z_{k+1} = Z_k - h\, \hat g_P(Z_k;\bm\xi_k) + \sqrt{\frac h2}\, \bigl( \chi_k + \chi_{k+1} \bigr) ,
+\end{equation*}
+where the batch gradient $\hat g_P$ is the stochastic gradient of \citep{ye2026sglm}. With $Y_k := Z_k - \sqrt{h/2}\, \chi_k$, SGLM is equivalently the Markov chain $(Y_k)_{k\Ge0}$ in $\mathbb R^{d}$ with the update
+\begin{equation}
+    Z_k = Y_k + \sqrt{\frac h2}\, \chi_k , \quad
+    Y_{k+1} = Y_k - h\, \hat g_P(Z_k;\bm\xi_k) + \sqrt{2h}\, \chi_k .
+    \label{eq: sglm}
+    \tag{SGLM}
+\end{equation}
+Although $(Y_k)_{k\Ge0}$ is the Markov chain, the samples that approximate the target distribution are $(Z_k)_{k\Ge0}$. With the full gradient $\nabla U$ in place of $\hat g_P$, \eqref{eq: sglm} is the Markovian form of LM, and the samples have a discretization error of order $h^2$.
+
+\subsection{A general noise correction approach}
+\label{subsec: noise correction}
+
+With $v^{\otimes 2} := v v^\top$ for $v \in \mathbb R^d$, the covariance matrix of $g(x;\xi)$ is
+\begin{equation}
+    \mathcal C(x) := \mathbb E_\xi\Bigl[ \bigl( g(x;\xi) - \nabla U(x) \bigr)^{\otimes 2} \Bigr] \in \mathbb R^{d\times d}.
+    \label{eq: covariance}
+\end{equation}
+With $\mathbb E_{\bm\xi}$ the expectation over the batch at fixed $x$, the covariance of $\hat g_P(x;\bm\xi)$ in \eqref{eq: batch gradient} is
+\begin{equation}
+	\mathbb E_{\bm\xi}\Bigl[ \bigl( \hat g_P(x;\bm\xi) - \nabla U(x) \bigr)^{\otimes 2} \Bigr] =
+	\frac1{P^2}  \sum_{p=1}^P \mathbb E_{\bm\xi}\Bigl[ \bigl( g(x;\xi^{(p)}) - \nabla U(x) \bigr)^{\otimes 2}\Bigr] =
+	\frac1{P}\,\mathcal C(x),
+	\label{eq: batch covariance}
+\end{equation}
+where the cross terms vanish since $\xi^{(1)}, \dots, \xi^{(P)}$ are independent and each $g(x;\xi^{(p)}) - \nabla U(x)$ has mean $0$ by the unbiasedness condition. The batch approximation of $\mathcal C(x)/P$ is
+\begin{equation}
+    \hat{\mathcal C}_P(x;\bm\xi) := \frac1{P(P-1)} \sum_{p=1}^P \bigl( g(x;\xi^{(p)}) - \hat g_P(x;\bm\xi) \bigr)^{\otimes 2} \in \mathbb R^{d\times d} , \qquad \mathbb E_{\bm\xi}\bigl[ \hat{\mathcal C}_P(x;\bm\xi) \bigr] = \frac1P\, \mathcal C(x) ,
+    \label{eq: covariance approximation}
+\end{equation}
+where the identity for the mean follows again from the independence of $\xi^{(1)}, \dots, \xi^{(P)}$.
+
+Noise correction multiplies the Gaussian noise injected in each step by a matrix formed from $\hat{\mathcal C}_P$ through a \emph{noise corrector}, a measurable function $\mathcal S_h : [0,\infty) \to \mathbb R$. The error analysis requires the noise corrector to satisfy the following \emph{polynomial bound}.
+
+\medskip
+\noindent\colorbox{gray!10}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
+For every $h>0$ and $\lambda \Ge 0$, the noise corrector $\mathcal S_h$ satisfies
+\begin{equation}
+    \bigl| \mathcal S_h(\lambda) - 1 \bigr| \Le \min\Bigl\{ 1, \frac{h\lambda}2 \Bigr\} , \qquad
+    \Bigl| \mathcal S_h(\lambda) - 1 + \frac{h\lambda}4 \Bigr| \Le \frac{(h\lambda)^2}8 .
+    \label{eq: corrector conditions}
+\end{equation}
+\end{minipage}}
+\medskip
+
+The noise corrector $\mathcal S_h$ acts on the symmetric positive semidefinite matrix $\hat{\mathcal C}_P(x;\bm\xi)$ through its eigenvalues: the noise factor $\mathcal S_h\bigl( \hat{\mathcal C}_P(x;\bm\xi) \bigr) \in \mathbb R^{d\times d}$ has the eigenvectors of $\hat{\mathcal C}_P(x;\bm\xi)$, and each eigenvalue $\lambda$ of $\hat{\mathcal C}_P(x;\bm\xi)$ is replaced by $\mathcal S_h(\lambda)$. The NC-SGLM integrator multiplies the injected noise $\sqrt{2h}\, \chi_k$ of \eqref{eq: sglm} by the noise factor at $Y_k$, and is the Markov chain $(Y_k)_{k\Ge0}$ in $\mathbb R^{d}$ with the update
+\begin{equation}
+    Z_k = Y_k + \sqrt{\frac h2}\, \chi_k , \quad
+    Y_{k+1} = Y_k - h\, \hat g_P(Z_k;\bm\xi_k) + \sqrt{2h}\, \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_k;\bm\xi_k) \bigr) \chi_k ,
+    \label{eq: nc sglm}
+    \tag{NC-SGLM}
+\end{equation}
+whose samples are $(Z_k)_{k\Ge0}$. NC-SGLM is thus a class of integrators, one for each noise corrector $\mathcal S_h$. For a test function $f$, the MSE of the time average of $N$ samples is
+\begin{equation}
+    \mathrm{MSE}(N, h) := \mathbb E \Biggl[ \biggl| \frac1N \sum_{k=0}^{N-1} f(Z_k) - \pi(f) \biggr|^2 \Biggr] ,
+    \label{eq: mse}
+\end{equation}
+where the expectation is over the batches and the Gaussian vectors, from a given initial value $Y_0 \in \mathbb R^d$.
+
+The covariance correction (CC) of CC-SGLD \citep{das2023utilising} is the noise corrector
+\begin{equation}
+    \mathcal S_h^{\mathrm{CC}}(\lambda) = 1 - \frac{h\lambda}4 ,
+    \label{eq: cc corrector}
+\end{equation}
+with the linear noise factor $I_d - \frac h4\, \hat{\mathcal C}_P(x;\bm\xi)$. The corresponding integrator \eqref{eq: nc sglm} is called CC-SGLM. CC does not satisfy the polynomial bound \eqref{eq: corrector conditions} for $h\lambda > 4$ and amplifies the injected noise for $h\lambda > 8$. With unbounded variance of the gradient noise, the eigenvalues of $\hat{\mathcal C}_P(Y_k;\bm\xi_k)$ can exceed $4/h$ for large $|Y_k|$, which could lead to the instability of CC. CC-SGLD sets the covariance estimate to $0$ at large $|x|$ as a safeguard. We do not employ this safeguard because it introduces a discontinuous correction. CC without safeguard also enables a clearer comparison with other noise correctors.
+
+We further consider three noise correctors, the root correction (RC), the stable correction (SC) and the inverse correction (IC),
+\begin{equation}
+    \mathcal S_h^{\mathrm{RC}}(\lambda) = \Bigl( 1 - \frac{h\lambda}2 \Bigr)_+^{\frac12} , \qquad
+    \mathcal S_h^{\mathrm{SC}}(\lambda) = \Bigl( 1 - \frac{h\lambda}4 \Bigr)_+ , \qquad
+    \mathcal S_h^{\mathrm{IC}}(\lambda) = \Bigl( 1 + \frac{h\lambda}4 \Bigr)^{-1} ,
+    \label{eq: correctors}
+\end{equation}
+where $t_+ := \max\{t, 0\}$ for $t \in \mathbb R$. Each of the three noise correctors satisfies the polynomial bound \eqref{eq: corrector conditions} and takes values in $[0,1]$, so that its noise factor never amplifies the injected noise. The corresponding integrators \eqref{eq: nc sglm} are called RC-SGLM, SC-SGLM and IC-SGLM, respectively.
+
+RC is the default choice: when $h\lambda \Le 2$ for every eigenvalue $\lambda$ of $\hat{\mathcal C}_P(Y_k;\bm\xi_k)$, the identity
+\begin{equation}
+    2h\, \mathcal S_h^{\mathrm{RC}}\bigl( \hat{\mathcal C}_P(Y_k;\bm\xi_k) \bigr)^2 = 2h I_d - h^2\, \hat{\mathcal C}_P(Y_k;\bm\xi_k)
+    \label{eq: rc identity}
+\end{equation}
+holds exactly. For an eigenvalue $\lambda > 2/h$, the positive part sets the corresponding eigenvalue of $\mathcal S_h^{\mathrm{RC}}\bigl( \hat{\mathcal C}_P(Y_k;\bm\xi_k) \bigr)$ to $0$, and we say that $\mathcal S_h^{\mathrm{RC}}\bigl( \hat{\mathcal C}_P(Y_k;\bm\xi_k) \bigr)$ is capped.
+SC is CC with the positive part, $\mathcal S_h^{\mathrm{SC}}(\lambda) = \mathcal S_h^{\mathrm{CC}}(\lambda)_+$, so that $\mathcal S_h^{\mathrm{SC}}\bigl( \hat{\mathcal C}_P \bigr) = \mathcal S_h^{\mathrm{CC}}\bigl( \hat{\mathcal C}_P \bigr)$ when $h\lambda \Le 4$ for every eigenvalue $\lambda$ of $\hat{\mathcal C}_P$. IC needs no positive part, and its noise factor is $\mathcal S_h^{\mathrm{IC}}\bigl( \hat{\mathcal C}_P(x;\bm\xi) \bigr) = \bigl( I_d + \frac h4\, \hat{\mathcal C}_P(x;\bm\xi) \bigr)^{-1}$.
+
+Computing the noise factor $\mathcal S_h\bigl( \hat{\mathcal C}_P(x;\bm\xi) \bigr)$ requires in general the eigendecomposition of $\hat{\mathcal C}_P(x;\bm\xi)$, which is expensive in high dimensions.
+
+\subsection{Formal analysis of the second order bias}
+\label{subsec: formal analysis}
+
+The numerical biases of SGLD and SGLM are of first order in $h$, and their coefficients of $h$ separate the discretization error from the gradient noise. Let $\mathcal L := \Delta - \nabla U \cdot \nabla$ be the generator of \eqref{eq: overdamped langevin} and $e^{t\mathcal L}$ its semigroup. For a Lipschitz test function $f$, the function
+\begin{equation}
+    \phi_0(x) := \int_0^\infty \bigl( (e^{t\mathcal L} f)(x) - \pi(f) \bigr)\, \D t , \qquad x \in \mathbb R^d ,
+    \label{eq: poisson solution}
+\end{equation}
+solves the Poisson equation \citep[Section~3.3]{ye2026sglm}
+\begin{equation}
+    -\mathcal L \phi_0(x) = f(x) - \pi(f) , \qquad x \in \mathbb R^d .
+    \label{eq: poisson}
+\end{equation}
+The Poisson equation is widely used in the analysis of integrators for stochastic differential equations \citep{mattingly2010convergence, ye2026mse}. When the variance of the gradient noise is bounded uniformly in $x$, our earlier work \citep{ye2026sglm} proves the existence of the numerical invariant distributions $\pi_h^{\mathrm{SGLD}}$ and $\pi_h^{\mathrm{SGLM}}$ of SGLD and SGLM, and derives the explicit coefficients of $h$ in their numerical biases \citep[Corollaries~3 and~2]{ye2026sglm}. With the batch gradient $\hat g_P$, whose covariance is $\mathcal C/P$ by \eqref{eq: batch covariance}, the coefficients are
+\begin{align}
+    \lim_{h\to0} \frac{\pi_h^{\mathrm{SGLD}}(f) - \pi(f)}{h} & = \frac12\, \pi\bigl( \nabla^2 \phi_0 : \nabla^2 U \bigr) + \frac1{2P}\, \pi\bigl( \nabla^2 \phi_0 : \mathcal C \bigr) ,
+    \label{eq: sgld bias} \\
+    \lim_{h\to0} \frac{\pi_h^{\mathrm{SGLM}}(f) - \pi(f)}{h} & = \frac1{2P}\, \pi\bigl( \nabla^2 \phi_0 : \mathcal C \bigr) ,
+    \label{eq: sglm bias}
+\end{align}
+where $:$ denotes the full contraction of matrices. In \eqref{eq: sgld bias}, the term with $\nabla^2 U$ comes from the error of the Euler--Maruyama discretization and remains with the full gradient, and the term with $\mathcal C$ comes from the gradient noise. SGLM removes the term with $\nabla^2 U$, since LM has a discretization error of second order, and the coefficient \eqref{eq: sglm bias} of SGLM comes from the gradient noise alone.
+
+The term with $\mathcal C$ in \eqref{eq: sglm bias} reflects a broken fluctuation--dissipation relation \citep{kubo1966fluctuation}: the overdamped Langevin dynamics keeps $\pi$ invariant by the balance between the drift $-\nabla U \cdot \nabla$ and the diffusion $\Delta$ in $\mathcal L$. In a step of SGLM from $Y_k$, the batch noise $\hat g_P(Z_k;\bm\xi_k) - \nabla U(Z_k)$ has mean $0$ given $Y_k$ and $\chi_k$, and the term $-h\, (\hat g_P(Z_k;\bm\xi_k) - \nabla U(Z_k))$ that it contributes to the step $Y_{k+1} - Y_k$ has, by \eqref{eq: batch covariance} at $x = Z_k$, the covariance
+\begin{equation}
+    h^2\, \mathbb E_{\bm\xi_k}\Bigl[ \bigl( \hat g_P(Z_k;\bm\xi_k) - \nabla U(Z_k) \bigr)^{\otimes 2} \Bigr] = \frac{h^2}{P}\, \mathcal C(Z_k) ,
+    \label{eq: batch noise covariance}
+\end{equation}
+which is $h^2\, \mathcal C(Y_k)/P$ up to higher order terms. This covariance adds the diffusion $\frac{h}{2P}\, \mathcal C : \nabla^2$ to $\mathcal L$ without a matching drift, and the linear response to this extra diffusion gives the coefficient \eqref{eq: sglm bias}.
+
+Noise correction restores the fluctuation--dissipation relation by reducing the injected noise. Given $Y_k$ and $\bm\xi_k$, the injected noise $\sqrt{2h}\, \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_k;\bm\xi_k) \bigr) \chi_k$ of NC-SGLM has the covariance $2h\, \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_k;\bm\xi_k) \bigr)^2$. By the polynomial bound \eqref{eq: corrector conditions} and the mean in \eqref{eq: covariance approximation}, up to a term of order $h^3$,
+\begin{equation}
+    \mathbb E_{\bm\xi_k}\Bigl[ 2h\, \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_k;\bm\xi_k) \bigr)^2 \Bigr] = 2h I_d - \frac{h^2}{P}\, \mathcal C(Y_k) .
+    \label{eq: injected covariance}
+\end{equation}
+Up to higher order terms, the reduction $h^2\, \mathcal C(Y_k)/P$ in \eqref{eq: injected covariance} cancels the covariance \eqref{eq: batch noise covariance}. The other terms of the step leave this cancellation intact: the noise correction $\sqrt{2h}\, \bigl( \mathcal S_h( \hat{\mathcal C}_P(Y_k;\bm\xi_k) ) - I_d \bigr) \chi_k$ is of order $h$ by the bound on $|\mathcal S_h(\lambda) - 1|$ in the polynomial bound \eqref{eq: corrector conditions}, with a coefficient independent of $\chi_k$ given $Y_k$, and the batch noise has mean $0$ given $Y_k$ and $\chi_k$, so that their products with the other terms of the step have expectations of higher order. The extra diffusion of SGLM is thus removed, the coefficient \eqref{eq: sglm bias} vanishes for NC-SGLM, and the bias of NC-SGLM is formally of second order, the order of the discretization error of LM. RC exactly restores the fluctuation--dissipation relation: when $\mathcal S_h^{\mathrm{RC}}\bigl( \hat{\mathcal C}_P(Y_k;\bm\xi_k) \bigr)$, with $\mathcal S_h^{\mathrm{RC}}$ in \eqref{eq: correctors}, is not capped for almost every batch $\bm\xi_k$, \eqref{eq: rc identity} gives \eqref{eq: injected covariance} without the term of order $h^3$.
+
+In \eqref{eq: nc sglm}, the batch gradient is evaluated at $Z_k$ and the noise factor at $Y_k$, so the stochastic gradients of each batch $\bm\xi_k$ are evaluated at both points, and NC-SGLM uses twice as many stochastic gradients as \eqref{eq: sglm} with the same batch size. Evaluating the noise factor at $Y_k$ keeps the mean of the step: since $Y_k$ and $\bm\xi_k$ are independent of $\chi_k$, the noise correction has mean $0$ given $Y_k$, and the step of NC-SGLM has the mean of the step of \eqref{eq: sglm}. Evaluated at $Z_k$, the noise factor would depend on $\chi_k$, and the noise correction would in general shift the mean of the step and leave a bias of first order.
+
+SGHMC \citep{chen2014stochastic} and SGFS \citep{ahn2012bayesian} also reduce the injected noise to restore the fluctuation--dissipation relation, and neither work provides an error analysis of its scheme.
+
+\section{Error analysis results}
+\label{sec: results}
+
+This section states the bound on the MSE of NC-SGLM in Theorem~\ref{thm: mse}, the uniform-in-time weak error in Theorem~\ref{thm: uniform weak} and the expansion of the numerical bias in Theorem~\ref{thm: bias}. It then compares these results with those of SGLM and bounds the probability of capping in Theorem~\ref{thm: capping}. Finally, it gives the explicit coefficient of $h^2$ under Gaussian noise in Theorem~\ref{thm: gaussian bias}. The proofs are in Appendices~\ref{app: mse}--\ref{app: gaussian}.
+
+\subsection{Notations and assumptions}
+\label{subsec: assumptions}
+
+The Euclidean norm on $\mathbb R^d$ is $|\cdot|$, and $\norm{\cdot}$ is the operator norm of matrices and tensors, such as the derivative $\nabla^i U(x)$ of order $i$. We write $\norm{\nabla^i \varphi}_\infty := \sup_{x \in \mathbb R^d} \norm{\nabla^i \varphi(x)}$ for a function $\varphi$. For tensors $T$ and $T'$ of the same order, $T : T'$ is their full contraction, which extends the contraction of matrices in \eqref{eq: sglm bias}. For $v \in \mathbb R^d$ and an integer $j \Ge 1$, the tensor power $v^{\otimes j}$ is the tensor of order $j$ with entries $v_{i_1} \cdots v_{i_j}$, which extends $v^{\otimes 2} = v v^\top$. For symmetric matrices $A$ and $B$, $A \succeq B$ means that $A - B$ is positive semidefinite. When the chain $(Y_k)_{k \Ge 0}$ of \eqref{eq: nc sglm} has a unique invariant distribution $\mu_h$, the distribution of $Z_k$ when $Y_k$ is distributed as $\mu_h$ is
+\begin{equation}
+    \pi_h := \mu_h * \mathcal N\Bigl( 0, \frac h2\, I_d \Bigr) .
+    \label{eq: numerical invariant}
+\end{equation}
+Although $(Z_k)_{k \Ge 0}$ does not form a Markov chain, we refer to $\pi_h$ as the numerical invariant distribution of NC-SGLM, as the MSE in \eqref{eq: mse} is computed with respect to $(Z_k)_{k \Ge 0}$.
+
+The analysis uses the following assumptions on the potential, the test function and the stochastic gradient.
+
+\begin{assumption}
+\label{ass: U}
+For a constant $M > 0$, $U \in C^8(\mathbb R^d)$ satisfies
+\begin{equation}
+    |\nabla U(0)| \Le M , \qquad \max_{2 \Le i \Le 8}\, \norm{\nabla^i U(x)} \Le M , \qquad \forall x \in \mathbb R^d ,
+    \label{eq: U bounds}
+\end{equation}
+and there are constants $m > 0$ and $R \Ge 0$ such that $\nabla^2 U(x) \succeq m I_d$ for $|x| \Ge R$.
+\end{assumption}
+
+\begin{assumption}
+\label{ass: f}
+For a constant $L > 0$, $f \in C^4(\mathbb R^d)$ satisfies
+\begin{equation}
+    \max_{1 \Le j \Le 4}\, \norm{\nabla^j f(x)} \Le L , \qquad \forall x \in \mathbb R^d .
+    \label{eq: f bounds}
+\end{equation}
+\end{assumption}
+
+\begin{assumption}
+\label{ass: g}
+For every $\xi$, $g(\cdot;\xi) \in C^2(\mathbb R^d)$, with $(x,\xi) \mapsto \nabla g(x;\xi)$ measurable, and, with the constant $M$ of Assumption~\ref{ass: U}, for every $x \in \mathbb R^d$,
+\begin{equation}
+    \Big(\mathbb E_\xi\bigl[ |g(x;\xi)|^{24} \bigr]\Big)^{\frac1{24}} \Le M (1 + |x|) , \qquad
+    \mathbb E_\xi\biggl[ \sup_{|x'-x| \Le 1} \norm{\nabla g(x';\xi)}^2 \biggr] \Le M^2 .
+    \label{eq: g bounds}
+\end{equation}
+The Laplacian $\Delta \mathcal C$ of the covariance in \eqref{eq: covariance}, with entries $(\Delta \mathcal C)_{ij} = \sum_{k=1}^d \partial_k^2 \mathcal C_{ij}$, satisfies, for every $x \in \mathbb R^d$,
+\begin{equation}
+    \norm{\Delta \mathcal C(x)} \Le M (1 + |x|)^2 .
+    \label{eq: covariance laplacian}
+\end{equation}
+\end{assumption}
+
+Assumption~\ref{ass: U} is \citep[Assumption~1]{ye2026sglm} with the bound on $\nabla^8 U$ added. Compared with \citep[Assumption~2]{ye2026sglm}, Assumption~\ref{ass: g} requires $g(\cdot;\xi) \in C^2(\mathbb R^d)$ instead of $C^1(\mathbb R^d)$, the moment of order $24$ instead of $12$ and the bound \eqref{eq: covariance laplacian}, and drops the bound on the variance of the gradient noise uniform in $x$: the gradient noise may grow linearly in $|x|$ and its covariance quadratically. In particular, Assumption~\ref{ass: g} covers the stochastic gradient $g(x;\xi) = (1 + \xi) \nabla U(x)$ of the random potential $(1 + \xi) U(x)$ with $\mathbb E \xi = 0$ and $\mathbb E |\xi|^{24} < \infty$, with $M$ replaced by a constant depending only on $M$, $d$ and $\mathbb E |\xi|^{24}$.
+
+Throughout, $C$ denotes a positive constant depending only on $m$, $M$, $R$ and $d$, which changes from line to line, and $h_0 \in (0,1]$ an upper bound on $h$ with the same dependence. Since the polynomial bound \eqref{eq: corrector conditions} involves no parameters other than $h$ and $\lambda$, $C$ and $h_0$ do not depend on the noise corrector. The notation $\mathcal O(\cdot)$ denotes a term bounded by $C$ times its argument. Throughout this section, $\mathcal S_h$ is a noise corrector satisfying the polynomial bound \eqref{eq: corrector conditions}.
+
+\subsection{MSE and uniform-in-time weak error}
+\label{subsec: theorems}
+
+Theorem~\ref{thm: mse} bounds the MSE \eqref{eq: mse} of NC-SGLM from a given initial value $Y_0$.
+
+\begin{theorem}
+\label{thm: mse}
+Under Assumptions~\ref{ass: U}--\ref{ass: g}, there are $h_0 \in (0,1]$ and $C$, depending only on $m$, $M$, $R$ and $d$, such that for every $h \in (0,h_0]$, every batch size $P \Ge 2$, every $N \Ge 1$ and every $Y_0 \in \mathbb R^d$, the MSE \eqref{eq: mse} of the samples of \eqref{eq: nc sglm} satisfies
+\begin{equation}
+    \mathrm{MSE}(N, h) \Le C L^2 \biggl[ \bigl( 1 + |Y_0| \bigr)^2 \frac{1}{Nh} + \bigl( 1 + |Y_0| \bigr)^{12} h^4 \biggr] .
+    \label{eq: mse bound}
+\end{equation}
+\emph{(Proof in Appendix~\ref{app: mse}.)}
+\end{theorem}
+
+For LM with the full gradient and a Lipschitz test function, \citep[Theorem~3]{ye2026sglm} gives a bound of the same form with $h^4 \log^2\frac1h$ in place of $h^4$; for NC-SGLM, \eqref{eq: mse bound} holds at every batch size $P \Ge 2$. Theorem~\ref{thm: mse} shows that NC-SGLM has second order accuracy in the MSE. With $h$ of order $\varepsilon^{1/2}$ and $N$ of order $\varepsilon^{-5/2}$, the MSE is $\mathcal O(\varepsilon^2)$ as $\varepsilon \to 0$ already with $P = 2$, at the cost of $N$ steps with $2P$ stochastic gradients each, that is, $\mathcal O(\varepsilon^{-5/2})$ stochastic gradients.
+
+For $Y_0 \in \mathbb R^d$, let $(Y_0(t))_{t \Ge 0}$ be the solution of the overdamped Langevin dynamics \eqref{eq: overdamped langevin} with the initial value $Y_0(0) = Y_0$. Theorem~\ref{thm: uniform weak} compares the law of $Z_n$ with the law of $Y_0(nh)$, uniformly in $n$.
+
+\begin{theorem}
+\label{thm: uniform weak}
+Under Assumptions~\ref{ass: U}--\ref{ass: g}, there are $h_0 \in (0,1]$, $C$ and $\lambda > 0$, depending only on $m$, $M$, $R$ and $d$, such that for every $h \in (0,h_0]$, every batch size $P \Ge 2$, every $n \Ge 0$ and every $Y_0 \in \mathbb R^d$, the samples of \eqref{eq: nc sglm} and the solution $(Y_0(t))_{t \Ge 0}$ of \eqref{eq: overdamped langevin} from $Y_0$ satisfy
+\begin{equation}
+    \bigl| \mathbb E[f(Z_n)] - \mathbb E[f(Y_0(nh))] \bigr| \Le C L \Bigl[ \bigl( 1 + |Y_0| \bigr)^6 e^{-\lambda nh}\, h + h^2 \Bigr] .
+    \label{eq: uniform weak}
+\end{equation}
+\emph{(Proof in Appendix~\ref{app: uniform}.)}
+\end{theorem}
+
+The term of first order in \eqref{eq: uniform weak} decays exponentially in the time $nh$, and it is at most $h^2$ once $nh \Ge \lambda^{-1} \log((1 + |Y_0|)^6/h)$. For LM with the full gradient, the weak error has an expansion of the same form, in which the coefficient of $h$ decays exponentially in time \citep[Theorems~3.1 and~3.2]{leimkuhler2014long}.
+
+\subsection{Numerical bias}
+\label{subsec: bias}
+
+Theorem~\ref{thm: bias} identifies the leading term of the numerical bias $\pi_h(f) - \pi(f)$.
+
+\begin{theorem}
+\label{thm: bias}
+Under Assumptions~\ref{ass: U}--\ref{ass: g}, there are $h_0 \in (0,1]$ and $C$, depending only on $m$, $M$, $R$ and $d$, such that for every $h \in (0,h_0]$ and every batch size $P \Ge 2$, the chain $(Y_k)_{k \Ge 0}$ of \eqref{eq: nc sglm} has a unique invariant distribution $\mu_h$, and $\pi_h$ in \eqref{eq: numerical invariant} satisfies
+\begin{equation}
+    \biggl| \pi_h(f) - \pi(f) - \frac{h^2}{24}\, \pi\bigl( \nabla^3 \phi_0 : \nabla^3 U \bigr) \biggr| \Le C L \Bigl( \frac{h^2}{P} + h^3 \Bigr) ,
+    \label{eq: bias}
+\end{equation}
+where $\phi_0$ is the solution \eqref{eq: poisson solution} of the Poisson equation \eqref{eq: poisson}. \emph{(Proof in Appendix~\ref{app: bias}.)}
+\end{theorem}
+
+The bound \eqref{eq: bias} also implies
+\begin{equation}
+    \varlimsup_{h \to 0}\, \biggl| \frac{\pi_h(f) - \pi(f)}{h^2} - \frac1{24}\, \pi\bigl( \nabla^3 \phi_0 : \nabla^3 U \bigr) \biggr| \Le \frac{C L}{P} .
+    \label{eq: bias limit}
+\end{equation}
+The full gradient $g = \nabla U$ satisfies Assumption~\ref{ass: g}, and with it $\hat{\mathcal C}_P = 0$ and $\mathcal S_h(0) = 1$ by the polynomial bound \eqref{eq: corrector conditions}, so that NC-SGLM is LM for every batch size $P \Ge 2$. Letting $P \to \infty$ in \eqref{eq: bias} gives, for the numerical invariant distribution $\pi_h^{\mathrm{LM}}$ of LM,
+\begin{equation}
+    \biggl| \pi_h^{\mathrm{LM}}(f) - \pi(f) - \frac{h^2}{24}\, \pi\bigl( \nabla^3 \phi_0 : \nabla^3 U \bigr) \biggr| \Le C L h^3 ,
+    \label{eq: lm bias}
+\end{equation}
+while \citep[Theorem~4]{ye2026sglm} bounds $|\pi_h^{\mathrm{LM}}(f) - \pi(f)|$ by $C \norm{\nabla f}_\infty h^2 \log\frac1h$ for a Lipschitz test function. Hence, the leading term $\frac{h^2}{24}\, \pi(\nabla^3 \phi_0 : \nabla^3 U)$ in \eqref{eq: bias} comes exactly from the discretization of LM, while the remaining term of order $h^2$ is bounded with the coefficient $C L/P$.
+
+Theorems~\ref{thm: mse}, \ref{thm: uniform weak} and~\ref{thm: bias} do not cover CC-SGLM, since $\mathcal S_h^{\mathrm{CC}}$ in \eqref{eq: cc corrector} does not satisfy the polynomial bound \eqref{eq: corrector conditions}. When the gradient noise satisfies, for every $x \in \mathbb R^d$,
+\begin{equation}
+    \mathbb E_\xi\bigl[ |g(x;\xi) - \nabla U(x)|^{24} \bigr] \Le M^{24} ,
+    \label{eq: bounded noise}
+\end{equation}
+these three theorems also hold for CC-SGLM. We omit the proof for convenience.
+
+Applying the noise correction to SGLD gives the noise-corrected SGLD (NC-SGLD) integrator
+\begin{equation}
+    Z_{k+1} = Z_k - h\, \hat g_P(Z_k;\bm\xi_k) + \sqrt{2h}\, \mathcal S_h\bigl( \hat{\mathcal C}_P(Z_k;\bm\xi_k) \bigr) \chi_k ,
+    \label{eq: nc sgld}
+    \tag{NC-SGLD}
+\end{equation}
+in which the noise factor and the batch gradient are evaluated at the same point $Z_k$. Under Assumptions~\ref{ass: U}--\ref{ass: g}, we can also prove that the numerical invariant distribution $\pi_h^{\text{NC-SGLD}}$ of \eqref{eq: nc sgld} satisfies
+\begin{equation}
+    \lim_{h \to 0} \frac{\pi_h^{\text{NC-SGLD}}(f) - \pi(f)}{h} = \frac12\, \pi\bigl( \nabla^2 \phi_0 : \nabla^2 U \bigr) .
+    \label{eq: nc sgld bias}
+\end{equation}
+The right side is the term of the Euler--Maruyama discretization in \eqref{eq: sgld bias}: the noise correction removes the term of the gradient noise, and NC-SGLD remains of first order. We omit the proof, which is similar to those for NC-SGLM, due to the page limit.
+
+Among earlier analysis results, those for NOGIN \citep{matthews2018langevin} and CC-SGLD \citep{das2023utilising} are the closest to ours. NOGIN is implemented with an estimate of the covariance from the batch gradients, while its bias of second order is derived formally, with the exact covariance. In contrast, Assumptions~\ref{ass: U} and~\ref{ass: f} specify the orders of the derivatives of $U$ and $f$ that our analysis requires, and Theorem~\ref{thm: bias} separates the error of the discretization from that of the batch noise. For CC-SGLD, \citep[Theorem~10]{das2023utilising} bounds the Kullback--Leibler divergence between the joint laws of the first $N$ samples of CC-SGLD and of the Euler--Maruyama discretization with the full gradient. Since CC-SGLD uses the Euler--Maruyama step, its bias remains of first order.
+
+\subsection{Comparison to the results of SGLM and capping probability}
+\label{subsec: comparison}
+
+The numerical bias of NC-SGLM has an error structure different from that of SGLM, which leads to a different choice of the step size $h$ and the batch size $P$. When the variance of the gradient noise is bounded uniformly in $x$, \citep[Theorem~4]{ye2026sglm} applied to $\hat g_P$ in \eqref{eq: batch gradient}, whose variance is $1/P$ times that of $g$, gives
+\begin{equation}
+    \bigl| \pi_h^{\mathrm{SGLM}}(f) - \pi(f) \bigr| \Le C L \Bigl( \frac hP + h^2 \log\frac1h \Bigr) ,
+    \label{eq: sglm bound}
+\end{equation}
+where $h/P$ comes from the variance of the stochastic gradient. In comparison, $\pi_h^{\mathrm{SGLD}}$ satisfies \citep[Theorem~5]{ye2026sglm}
+\begin{equation}
+    \bigl| \pi_h^{\mathrm{SGLD}}(f) - \pi(f) \bigr| \Le C L h ,
+    \label{eq: sgld bound}
+\end{equation}
+where the term with $\nabla^2 U$ in \eqref{eq: sgld bias} remains at every batch size. Hence the advantage of SGLM over SGLD lies mainly at large batch sizes. Moreover, each unit of time costs $P/h$ evaluations of the stochastic gradient in SGLM, so halving $h$ and doubling $P$ have the same cost and both halve the term $h/P$ in \eqref{eq: sglm bound}.
+
+For NC-SGLM, each unit of time costs $2P/h$ evaluations of the stochastic gradient. Halving $h$ divides the leading term and the bound in \eqref{eq: bias} by at least $4$, while doubling $P$ only halves the term $C L h^2/P$ of the bound and leaves the leading term unchanged. Hence, to achieve a sufficiently high accuracy, NC-SGLM favors a small step size $h$ rather than a large batch size $P$. Like the second order accuracy at every batch size $P \Ge 2$ in Theorems~\ref{thm: mse} and~\ref{thm: bias}, this comparison describes a limit behavior as $h \to 0$.
+
+At a finite step size, NC-SGLM is not always more accurate than SGLM. When $h$ is moderately large, the remainder in \eqref{eq: bias} can be non-negligible.
+Intuitively, NC-SGLM should be more accurate than SGLM at a given step size when its noise correction restores the fluctuation--dissipation relation. For RC, \eqref{eq: rc identity} holds in the step $k$ exactly when $\mathcal S_h^{\mathrm{RC}}\bigl( \hat{\mathcal C}_P(Y_k;\bm\xi_k) \bigr)$ is not capped. With $\lambda_{\max}$ the largest eigenvalue of a symmetric matrix, $\mathcal S_h^{\mathrm{RC}}\bigl( \hat{\mathcal C}_P(Y_k;\bm\xi_k) \bigr)$ is capped exactly when
+\begin{equation}
+    \lambda_{\max}\bigl( \hat{\mathcal C}_P(Y_k;\bm\xi_k) \bigr) > \frac2h ,
+    \label{eq: capping condition}
+\end{equation}
+and the estimate $h^2\, \hat{\mathcal C}_P(Y_k;\bm\xi_k)$ of the covariance of the batch noise then exceeds the covariance $2h I_d$ of the injected noise along the eigenvectors of $\hat{\mathcal C}_P(Y_k;\bm\xi_k)$ with eigenvalues above $2/h$. The condition \eqref{eq: capping condition} applies to every noise corrector satisfying the polynomial bound, through the remainder in \eqref{eq: corrector conditions}: $\mathcal S_h(\lambda) - 1$ differs from its first order term $-\frac{h\lambda}4$ by at most $\frac{(h\lambda)^2}8$, which is smaller than $\frac{h\lambda}4$ exactly when $h\lambda < 2$. Under \eqref{eq: capping condition}, this bound no longer separates the first order term from the remainder along the eigenvectors with eigenvalues above $2/h$, and the cancellation described after \eqref{eq: injected covariance} can fail.
+
+To predict whether NC-SGLM is more accurate than SGLM at a given step size, one can therefore estimate the probability of \eqref{eq: capping condition}: the smaller this probability, the more often the fluctuation--dissipation relation holds. Theorem~\ref{thm: capping} bounds this probability with $Y_k$ replaced by a sample of $\pi$.
+
+\begin{theorem}
+\label{thm: capping}
+Under Assumptions~\ref{ass: U} and \ref{ass: g}, let $\mathbb P_{\bm\xi}$ be the probability over the batch $\bm\xi$ at fixed $x$. There is $C$, depending only on $m$, $M$, $R$ and $d$, such that for every $h \in (0,1]$ and every batch size $P \Ge 2$, the largest eigenvalue $\lambda_{\max}$ of the batch approximation $\hat{\mathcal C}_P$ in \eqref{eq: covariance approximation} satisfies
+\begin{equation}
+    \int_{\mathbb R^d} \mathbb P_{\bm\xi}\biggl( \lambda_{\max}\bigl( \hat{\mathcal C}_P(x;\bm\xi) \bigr) > \frac2h \biggr)\, \pi(x)\, \D x \Le C \biggl( \frac{h}{\sqrt P\, (P-1)} \biggr)^{12} .
+    \label{eq: capping probability}
+\end{equation}
+\emph{(Proof in Appendix~\ref{app: capping}.)}
+\end{theorem}
+
+The bound \eqref{eq: capping probability} decreases as $h^{12}$ in $h$, but as $P^{-18}$ in $P$. At a fixed cost of $2P/h$ evaluations of the stochastic gradient per unit of time, $h/(\sqrt P\, (P-1))$ is proportional to $\sqrt P/(P-1)$, so the bound decreases as $P$ increases. Hence, at a finite step size, $h$ is not the only parameter to reduce: the batch size $P$ also needs to be large enough for \eqref{eq: capping condition} to be rare. The relation between the probability of \eqref{eq: capping condition} and the accuracy of NC-SGLM is only formal, and a rigorous comparison between NC-SGLM and SGLM at a finite step size is beyond the scope of this paper.
+
+\subsection{Explicit coefficients under Gaussian noise}
+\label{subsec: gaussian noise}
+
+The bound \eqref{eq: bias limit} determines the coefficient of $h^2$ in the numerical bias of NC-SGLM only up to a term bounded by $C L/P$. When the gradient noise is Gaussian, this coefficient can be computed explicitly. Define the LM coefficient, the coefficient of $h^2$ in \eqref{eq: lm bias}, by
+\begin{equation}
+    \mathsf K^{\mathrm{LM}}(f) := \frac1{24}\, \pi\bigl( \nabla^3 \phi_0 : \nabla^3 U \bigr) ,
+    \label{eq: lm coefficient}
+\end{equation}
+where $\phi_0$ depends on $f$ through \eqref{eq: poisson solution}. When $U$ is a quadratic potential, the coefficient is immediately $0$. In terms of $\nabla^2\phi_0$, the coefficient can be equivalently expressed as
+\begin{equation}
+    \mathsf K^{\mathrm{LM}}(f) = \frac1{24}\, \pi\Big(\nabla^2\phi_0:\big( (\nabla U\cdot\nabla)\nabla^2U - \nabla^2\Delta U \big) \Big),
+    \label{eq: lm coefficient hessian}
+\end{equation}
+where $((\nabla U\cdot\nabla)\nabla^2U)_{ij} = \nabla U \cdot \nabla \partial_i \partial_j U$ and $(\nabla^2\Delta U)_{ij} = \partial_i \partial_j \Delta U$.
+
+The explicit coefficient requires the square of the noise corrector to match the reduction of the injected covariance up to terms of order $(h\lambda)^3$. In this subsection, we also require the noise corrector to satisfy the following \emph{additional polynomial bound}.
+
+\medskip
+\noindent\colorbox{gray!10}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
+For every $h > 0$ and $\lambda \Ge 0$, the noise corrector $\mathcal S_h$ additionally satisfies
+\begin{equation}
+    \Bigl| \mathcal S_h(\lambda)^2 - 1 + \frac{h\lambda}2 \Bigr| \Le \frac{(h\lambda)^3}8 .
+    \label{eq: corrector square}
+\end{equation}
+\end{minipage}}
+\medskip
+
+Among the four noise correctors of \eqref{eq: cc corrector} and \eqref{eq: correctors}, only RC satisfies the additional polynomial bound \eqref{eq: corrector square}.
+Furthermore, we assume the stochastic gradient $g(x;\xi)$ has the Gaussian form in Assumption~\ref{ass: gaussian}.
+
+\begin{assumption}
+\label{ass: gaussian}
+The stochastic gradient is
+\begin{equation}
+    g(x;\xi) = \nabla U(x) + \eta(x)\, \xi,
+    \label{eq: gaussian noise}
+\end{equation}
+with $\xi \sim \mathcal N(0,I_d)$ and $\eta \in C^4(\mathbb R^d; \mathbb R^{d\times d})$ satisfying, with the constant $M$ of Assumption~\ref{ass: U},
+\begin{equation}
+    \max_{0 \Le i \Le 4}\, \norm{\nabla^i \eta(x)} \Le M , \qquad \forall x \in \mathbb R^d .
+    \label{eq: eta bounds}
+\end{equation}
+\end{assumption}
+
+Under Assumption~\ref{ass: gaussian}, the covariance \eqref{eq: covariance} is $\mathcal C(x) = \eta(x)\, \eta(x)^\top$, and Assumption~\ref{ass: g} holds with $M$ replaced by a constant depending only on $M$ and $d$, so that Theorem~\ref{thm: bias} applies.
+
+\begin{theorem}
+\label{thm: gaussian bias}
+Under Assumptions~\ref{ass: U}, \ref{ass: f} and \ref{ass: gaussian}, let the noise corrector $\mathcal S_h$ satisfy the additional polynomial bound \eqref{eq: corrector square}. There are $h_0 \in (0,1]$ and $C$, depending only on $m$, $M$, $R$ and $d$, such that for every $h \in (0,h_0]$ and every batch size $P \Ge 2$, the distribution $\pi_h$ in \eqref{eq: numerical invariant} satisfies
+\begin{equation}
+    \biggl| \pi_h(f) - \pi(f) - h^2 \Bigl( \mathsf K^{\mathrm{LM}}(f) + \frac1P\mathsf K^{\mathrm{SG}}(f) \Bigr) \biggr| \Le C L \Bigl( \frac{h^{\frac52}}P + h^3 \Bigr) ,
+    \label{eq: gaussian bias bound}
+\end{equation}
+where $\mathsf K^{\mathrm{LM}}(f)$ is the LM coefficient \eqref{eq: lm coefficient}, and the additional coefficient from noise correction is
+\begin{equation}
+    \mathsf K^{\mathrm{SG}}(f) := \frac1{8}\, \pi\Bigl( \nabla^2\phi_0 : \bigl( 4\, (\nabla U\cdot\nabla)\mathcal C - 3\, \Delta\mathcal C + 2\, \mathcal C\, \nabla^2 U \bigr) \Bigr),
+    \label{eq: sg coefficient}
+\end{equation}
+with $((\nabla U\cdot\nabla)\mathcal C)_{ij} = \nabla U \cdot \nabla \mathcal C_{ij}$. \emph{(Proof in Appendix~\ref{app: gaussian}.)}
+\end{theorem}
+
+The bound \eqref{eq: gaussian bias bound} also implies
+\begin{equation}
+    \lim_{h\to 0} \frac{\pi_h(f) - \pi(f)}{h^2} = \mathsf K^{\mathrm{LM}}(f) + \frac1P\mathsf K^{\mathrm{SG}}(f).
+    \label{eq: gaussian bias}
+\end{equation}
+In particular, when $\mathcal C(x) = \sigma^2 I_d$ with a constant $\sigma > 0$ (uniform Gaussian noise), \eqref{eq: sg coefficient} gives $\mathsf K^{\mathrm{SG}}(f) = \frac{\sigma^2}4\, \pi(\nabla^2\phi_0 : \nabla^2 U)$, and the coefficient of $h^2$ in the numerical bias of NC-SGLM has the explicit expression
+\begin{equation}
+    \lim_{h\to 0} \frac{\pi_h(f) - \pi(f)}{h^2} = \frac1{24}\, \pi\bigl( \nabla^3 \phi_0 : \nabla^3 U \bigr) + \frac{\sigma^2}{4P}\, \pi\bigl( \nabla^2\phi_0 : \nabla^2 U \bigr).
+    \label{eq: uniform noise bias}
+\end{equation}
+By \citep[Theorem~1]{ye2026sglm}, $\norm{\nabla^2\phi_0}_{\infty} \Le C\norm{\nabla f}_\infty$. Under Assumption~\ref{ass: gaussian}, \eqref{eq: lm coefficient hessian} and \eqref{eq: sg coefficient} then give $|\mathsf K^{\mathrm{LM}}(f)| + |\mathsf K^{\mathrm{SG}}(f)| \Le C\norm{\nabla f}_\infty$, although the definition \eqref{eq: lm coefficient} involves the third order derivative of $\phi_0$.
+
+\section{Numerical experiments}
+\label{sec: experiments}
+
+We test the noise correction in both SGLM and SGLD, and name each NC-SGLD integrator \eqref{eq: nc sgld} by its noise corrector, like the NC-SGLM integrators. From here on, CC-SGLD is \eqref{eq: nc sgld} with $\mathcal S_h^{\mathrm{CC}}$ of \eqref{eq: cc corrector}, which estimates the covariance from the same batch and uses no safeguard, unlike CC-SGLD of \citep{das2023utilising}.
+In low-dimensional examples, we mainly test RC-SGLM and RC-SGLD, together with other noise-corrected integrators. In high dimensions, we test only CC-SGLM and CC-SGLD, since their noise corrector $\mathcal S_h^{\mathrm{CC}}$ in \eqref{eq: cc corrector} is the most affordable choice there.
+Section~\ref{subsec: coefficients} verifies the explicit coefficient of Theorem~\ref{thm: gaussian bias} in one dimension, Section~\ref{subsec: mixture} compares the numerical biases in four dimensions, Section~\ref{subsec: logistic} compares the four noise correctors in a Bayesian logistic regression, and Section~\ref{subsec: deblurring} compares CC-SGLM and CC-SGLD with SGLM and SGLD in Bayesian image deblurring in dimension $4096$.
+
+\subsection{Verifying the coefficients in a 1D double-well distribution}
+\label{subsec: coefficients}
+
+We verify the coefficient of $h^2$ in Theorem~\ref{thm: gaussian bias} with $d = 1$, the double-well potential and the test function
+\begin{equation*}
+    U(x) = \frac{x^2}2 + 3 e^{-\frac{x^2}2} , \qquad f(x) = \cos(2x).
+\end{equation*}
+For the gradient noise in \eqref{eq: gaussian noise}, we take the uniform Gaussian noise with $\eta(x) = 1$ and the nonuniform Gaussian noise with $\eta(x) = 1 + \frac12 \cos(2x)$. Since $d = 1$, the value $\pi(f)$ and the exact coefficients $\mathsf K^{\mathrm{LM}}(f)$ in \eqref{eq: lm coefficient} and $\mathsf K^{\mathrm{SG}}(f)$ in \eqref{eq: sg coefficient} are computed by numerical quadrature.
+
+We run RC-SGLM with the batch sizes $P = 4, 8, 16$ and the full gradient LM, each on $32$ chains over the time duration $Nh = 2 \times 10^8$, at the step sizes $h = 2^{-1}, 2^{-\frac32}, \dots, 2^{-4}$. The values $\pi_h(f)$ of RC-SGLM and $\pi_h^{\mathrm{LM}}(f)$ of LM are estimated by the mean over the chains of the time averages of $f(Z_k)$. Figure~\ref{fig: coefficients} shows the evaluated coefficients $(\pi_h(f) - \pi(f))/h^2$ and $(\pi_h^{\mathrm{LM}}(f) - \pi(f))/h^2$, together with the exact coefficients $\mathsf K^{\mathrm{LM}}(f) + \mathsf K^{\mathrm{SG}}(f)/P$ of RC-SGLM in \eqref{eq: gaussian bias}, and $\mathsf K^{\mathrm{LM}}(f)$ of the full gradient LM.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.4\textwidth]{figures/bias_uniform.pdf}
+\includegraphics[width=0.4\textwidth]{figures/bias_nonuniform.pdf}
+\caption{The evaluated coefficients $(\pi_h(f) - \pi(f))/h^2$ of RC-SGLM with $P = 4, 8, 16$ and $(\pi_h^{\mathrm{LM}}(f) - \pi(f))/h^2$ of LM against the step size $h$, with error bars and shaded bands of $2$ standard errors, under the uniform Gaussian noise with $\eta(x) = 1$ (left) and the nonuniform Gaussian noise with $\eta(x) = 1 + \frac12 \cos(2x)$ (right). The curve of LM is the same in both panels. The dashed lines are the exact coefficients $\mathsf K^{\mathrm{LM}}(f) + \mathsf K^{\mathrm{SG}}(f)/P$ of RC-SGLM and $\mathsf K^{\mathrm{LM}}(f)$ of LM, in the colors of the corresponding curves.}
+\label{fig: coefficients}
+\end{figure}
+
+The evaluated coefficient differs from the exact coefficient by the remainder of \eqref{eq: gaussian bias bound} divided by $h^2$, and in Figure~\ref{fig: coefficients} this difference tends to $0$ roughly linearly in $h$, with a visible curvature at the large step sizes. We therefore fit a polynomial of degree $2$ in $h$ to the evaluated coefficients of each curve by least squares, weighted by the inverse squared standard errors, and take its value at $h = 0$ as the fitted coefficient. In Table~\ref{tab: coefficients}, the fitted coefficients are close to the exact coefficients. Their $2$ standard errors account for the fluctuation of the time averages but not for the error of the polynomial fit, and the largest difference occurs for RC-SGLM at $P = 4$ under the nonuniform noise, the curve that depends most strongly on $h$.
+
+\begin{table}[htb]
+\centering
+\small
+\begin{tabular}{llcccc}
+\toprule
+ & & $P = 4$ & $P = 8$ & $P = 16$ & LM \\
+\midrule
+\multirow{2}{*}{uniform} & fitted & $0.1532 \pm 0.0010$ & $0.1230 \pm 0.0009$ & $0.1070 \pm 0.0009$ & $0.0917 \pm 0.0008$ \\
+ & exact & $0.1539$ & $0.1232$ & $0.1079$ & $0.0926$ \\
+\midrule
+\multirow{2}{*}{nonuniform} & fitted & $0.0223 \pm 0.0009$ & $0.0569 \pm 0.0009$ & $0.0742 \pm 0.0009$ & $0.0917 \pm 0.0008$ \\
+ & exact & $0.0200$ & $0.0563$ & $0.0745$ & $0.0926$ \\
+\bottomrule
+\end{tabular}
+\caption{The fitted coefficients, with $2$ standard errors, and the exact coefficients $\mathsf K^{\mathrm{LM}}(f) + \mathsf K^{\mathrm{SG}}(f)/P$ of RC-SGLM and $\mathsf K^{\mathrm{LM}}(f)$ of LM, under the uniform and the nonuniform Gaussian noise. The fitted coefficient is the value at $h = 0$ of the polynomial of degree $2$ in $h$ fitted by weighted least squares to the evaluated coefficients in Figure~\ref{fig: coefficients}.}
+\label{tab: coefficients}
+\end{table}
+
+Under the uniform noise, $\mathsf K^{\mathrm{SG}}(f) > 0$, and the evaluated coefficients of RC-SGLM lie above the evaluated coefficient of LM and approach it as $P$ increases, as the term $\mathsf K^{\mathrm{SG}}(f)/P$ in \eqref{eq: gaussian bias} indicates.
+
+Under the nonuniform noise, the terms $4\, (\nabla U \cdot \nabla) \mathcal C - 3\, \Delta \mathcal C$ in \eqref{eq: sg coefficient}, which involve the derivatives of $\mathcal C = \eta^2$, give a negative part of $\mathsf K^{\mathrm{SG}}(f)$, larger in absolute value than the positive part from the term $2\, \mathcal C\, \nabla^2 U$, so $\mathsf K^{\mathrm{SG}}(f) < 0$. At $h = 2^{-1}$, where the remainder of \eqref{eq: gaussian bias bound} is still large, the evaluated coefficients of RC-SGLM lie above the evaluated coefficient of LM and decrease as $P$ increases. For $h \Le 2^{-2}$, they lie below the evaluated coefficient of LM, the smallest at $P = 4$: RC-SGLM with batches of $4$ stochastic gradients has a smaller numerical bias than LM with the full gradient. The analysis of Section~\ref{subsec: gaussian noise} is essential to understand this observation, since it separates the error: the coefficient of $h^2$ in \eqref{eq: gaussian bias} is the sum of $\mathsf K^{\mathrm{LM}}(f)$ from the discretization of LM and $\mathsf K^{\mathrm{SG}}(f)/P$ from the noise correction, and the sign of $\mathsf K^{\mathrm{SG}}(f)$ depends on $\mathcal C$ through \eqref{eq: sg coefficient}. The upper bound \eqref{eq: bias limit} controls $\mathsf K^{\mathrm{SG}}(f)/P$ only in size, and with such upper bounds alone, it is difficult to explain why RC-SGLM with $P = 4$ has an even smaller error than LM with the full gradient.
+
+\subsection{Comparing the bias in a 4D Gaussian mixture distribution}
+\label{subsec: mixture}
+
+The target $\pi$ is a mixture of the Gaussian distributions $\mathcal N(\vartheta_j, \Sigma_j)$ on $\mathbb R^4$, $j = 1, \dots, 10$, with weights proportional to $(3/4)^{j-1}$, means $\vartheta_j$ drawn at random in the ball of radius $4.5$ centered at the origin, and covariance matrices $\Sigma_j$ drawn at random. With the coordinates $x_1, \dots, x_4$ of $x$, the stochastic gradient is
+\begin{equation*}
+    g(x;\xi) = \nabla U(x) + \xi\, \bigl( x_1 \sin x_1, \dots, x_4 \sin x_4 \bigr) , \qquad \xi \sim \mathcal N(0, 1) ,
+\end{equation*}
+and the test function is
+\begin{equation*}
+    f(x) = e^{-\frac12 |x - \frac12 (\vartheta_1 + \vartheta_5)|^2} .
+\end{equation*}
+This stochastic gradient satisfies the moment bound in \eqref{eq: g bounds} and the bound \eqref{eq: covariance laplacian}, but not the bound on $\nabla g$ in \eqref{eq: g bounds}, and its variance is not bounded uniformly in $x$. The example therefore lies outside Assumption~\ref{ass: g}, and the results of Section~\ref{sec: results} are compared with it formally.
+
+The integrators are compared at $4$, $8$ and $16$ evaluations of the stochastic gradient per step, with $P = 4, 8, 16$ for SGLD, RC-SGLD and SGLM and $P = 2, 4, 8$ for RC-SGLM. At each step size $h = 2^{-1}, 2^{-\frac32}, \dots, 2^{-4}$, every integrator runs $32$ chains over the time duration $Nh = 4 \times 10^8$, and its numerical bias for $f$ is estimated using the mean over the chains of the time averages of $f(Z_k)$.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.83\textwidth]{figures/bias_mixture_g.pdf}
+\caption{The absolute value of the numerical bias for $f$ of SGLD, RC-SGLD, SGLM and RC-SGLM against the step size $h$, with error bars and shaded bands of $2$ standard errors, at $4$ (left), $8$ (middle) and $16$ (right) evaluations of the stochastic gradient per step.}
+\label{fig: mixture bias}
+\end{figure}
+
+\begin{table}[htb]
+\centering
+\begin{tabular}{ccccc}
+\toprule
+ & RC-SGLM & SGLM & RC-SGLD & SGLD \\
+\midrule
+$4$ evals & $\mathbf{2.11}$ & $1.23$ & $1.22$ & $1.14$ \\
+$8$ evals & $\mathbf{3.05}$ & $1.25$ & $1.14$ & $1.14$ \\
+$16$ evals & $\mathbf{2.54}$ & $1.26$ & $1.13$ & $1.14$ \\
+\bottomrule
+\end{tabular}
+\caption{The fitted orders of the numerical bias of RC-SGLM, SGLM, RC-SGLD and SGLD at $4$, $8$ and $16$ evaluations of the stochastic gradient per step. The fitted orders above $2$ are in bold.}
+\label{tab: mixture order}
+\end{table}
+
+In every panel of Figure~\ref{fig: mixture bias}, the numerical bias of SGLM is below those of SGLD and RC-SGLD and decreases at about first order, as \eqref{eq: sglm bias} suggests, while SGLD and RC-SGLD keep the discretization error of first order of the Euler--Maruyama step. The numerical bias of RC-SGLM is the smallest at the small step sizes in every panel. Table~\ref{tab: mixture order} lists the fitted order of each curve, the slope of the least squares line of the logarithm of the absolute value of the numerical bias against the logarithm of $h$ over all step sizes: the fitted order is above $2$ for RC-SGLM in every row, and between $1$ and $1.3$ for the other integrators.
+
+Table~\ref{tab: mixture capping} relates the smaller bias of RC-SGLM to the capping condition \eqref{eq: capping condition}. The table lists the capping probability, the probability of \eqref{eq: capping condition} with $Y_k$ replaced by an exact sample of $\pi$, and the bias ratio, the numerical bias of SGLM divided by that of RC-SGLM at the same number of evaluations per step. Given $Y_k = y$, the probability of \eqref{eq: capping condition} is explicit for this stochastic gradient, and the capping probability is its mean over $10^8$ samples $y$ of $\pi$. The $2$ standard errors of the bias ratio are below $10\%$ of its value, except at $h = 2^{-4}$ with $8$ evaluations per step and at $h \Le 2^{-\frac72}$ with $16$ evaluations per step, where they are at most $27\%$. The capping probability decreases as $h$ decreases, and at each step size it is smaller at a larger batch size, by orders of magnitude at the small step sizes, in line with the bound \eqref{eq: capping probability}. Doubling $P$ and halving $h$ both double the cost per unit of time, and wherever both are possible in the table, doubling $P$ reduces the capping probability at least as much as halving $h$, and much more at the small step sizes, for example by a factor of about $3 \times 10^3$ against $37$ at $h = 2^{-3}$ with $8$ evaluations per step. In every row, the bias ratio exceeds $1$ from some step size on and keeps increasing as $h$ decreases, and this step size is larger where the capping probability is smaller. At $h \Le 2^{-\frac72}$ with $8$ and $16$ evaluations per step, the numerical bias of RC-SGLM is more than an order of magnitude smaller than that of SGLM. At $h = 2^{-1}$, where the remainder in \eqref{eq: bias} is non-negligible, the bias ratio is below $1$ in every row, even at $16$ evaluations per step, where the capping probability is a few percent.
+
+\begin{table}[htb]
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ccccccccc}
+\toprule
+ & & $h=2^{-1}$ & $h=2^{-\frac32}$ & $h=2^{-2}$ & $h=2^{-\frac52}$ & $h=2^{-3}$ & $h=2^{-\frac72}$ & $h=2^{-4}$ \\
+\midrule
+\multirow{2}{*}{\begin{tabular}{@{}l@{}}$4$ evals \end{tabular}} & capping & $3.0 \times 10^{-1}$ & $2.3 \times 10^{-1}$ & $1.6 \times 10^{-1}$ & $1.1 \times 10^{-1}$ & $6.7 \times 10^{-2}$ & $3.8 \times 10^{-2}$ & $1.9 \times 10^{-2}$ \\
+ & ratio & $0.675$ & $0.635$ & $0.773$ & $\mathbf{1.06}$ & $\mathbf{1.51}$ & $\mathbf{2.32}$ & $\mathbf{3.97}$ \\
+\midrule
+\multirow{2}{*}{\begin{tabular}{@{}l@{}}$8$ evals \end{tabular}} & capping & $1.6 \times 10^{-1}$ & $9.2 \times 10^{-2}$ & $4.7 \times 10^{-2}$ & $2.0 \times 10^{-2}$ & $6.7 \times 10^{-3}$ & $1.5 \times 10^{-3}$ & $1.8 \times 10^{-4}$ \\
+ & ratio & $0.670$ & $0.932$ & $\mathbf{1.77}$ & $\mathbf{3.58}$ & $\mathbf{7.57}$ & $\mathbf{14.5}$ & $\mathbf{21.9}$ \\
+\midrule
+\multirow{2}{*}{\begin{tabular}{@{}l@{}}$16$ evals\end{tabular}} & capping & $3.4 \times 10^{-2}$ & $9.6 \times 10^{-3}$ & $1.4 \times 10^{-3}$ & $9.0 \times 10^{-5}$ & $2.1 \times 10^{-6}$ & $3.2 \times 10^{-8}$ & $5.1 \times 10^{-10}$ \\
+ & ratio & $0.948$ & $\mathbf{2.37}$ & $\mathbf{5.27}$ & $\mathbf{8.41}$ & $\mathbf{10.8}$ & $\mathbf{12.2}$ & $\mathbf{15.5}$ \\
+\bottomrule
+\end{tabular}
+\caption{The capping probability of RC-SGLM with $P = 2, 4, 8$, the probability of \eqref{eq: capping condition} with $Y_k$ replaced by an exact sample of $\pi$, and the bias ratio of SGLM to RC-SGLM at $4$, $8$ and $16$ evaluations of the stochastic gradient per step. The ratios greater than $1$ are in bold.}
+\label{tab: mixture capping}
+\end{table}
+
+\subsection{Comparing the noise correctors in a 5D Bayesian logistic regression}
+\label{subsec: logistic}
+
+The banknote authentication data set \citep{lohweg2012banknote} contains $n = 1372$ genuine and forged banknotes, each with a label $y_i \in \{0, 1\}$ and $4$ features extracted from its image. The target $\pi$ is the posterior of the Bayesian logistic regression with the prior $\mathcal N(0, I_5)$ and the inputs $a_i \in \mathbb R^5$, formed by the features, centered and scaled to unit variance, and a constant $1$. Its potential is
+\begin{equation*}
+    U(x) = \frac{|x|^2}2 + \sum_{i=1}^n \ell_i(x) , \qquad \ell_i(x) = \log\bigl( 1 + e^{a_i \cdot x} \bigr) - y_i\, a_i \cdot x ,
+\end{equation*}
+and the stochastic gradient is $g(x;\xi) = x + n \nabla \ell_\xi(x)$ with $\xi$ uniform on $\{1, \dots, n\}$.
+
+All integrators use the step size $h = 2^{-9}$ and $384$ evaluations of the stochastic gradient per step: $P = 192$ for RC-SGLM, SC-SGLM, IC-SGLM and CC-SGLM, and $P = 384$ for SGLM, SGLD, RC-SGLD, SC-SGLD, IC-SGLD and CC-SGLD. Every integrator runs $32$ chains over the time duration $Nh = 10^5$. The posterior means and variances of the $5$ coordinates of $x$ are estimated from the time averages of $Z_k$ and of the squares of its coordinates over all chains, and compared with the means and variances of $6.4 \times 10^7$ draws of the No-U-Turn sampler (NUTS) \citep{hoffman2014no}. The maximal bias is the largest absolute error of the posterior means, and the variance error is the largest absolute relative error of the posterior variances.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/bias_banknote.pdf}
+\caption{The maximal bias of RC-SGLM, SC-SGLM, IC-SGLM and CC-SGLM with $P = 192$ and SGLM with $P = 384$ (left), and of RC-SGLD, SC-SGLD, IC-SGLD, CC-SGLD and SGLD with $P = 384$ (right), against the time duration $Nh$, at $h = 2^{-9}$ with $384$ evaluations of the stochastic gradient per step. The colors indicate the noise correctors, and the dashed lines are SGLM (left) and SGLD (right).}
+\label{fig: logistic bias}
+\end{figure}
+
+\begin{table}[htb]
+\centering
+\small
+\begin{tabular}{cccccc}
+\toprule
+$P = 192$ (SGLM: $P = 384$) & RC-SGLM & SC-SGLM & IC-SGLM & CC-SGLM & SGLM \\
+\midrule
+maximal bias ($\times 10^{-3}$) & $\mathbf{0.39 \pm 0.32}$ & $1.11 \pm 0.30$ & $1.38 \pm 0.26$ & $0.72 \pm 0.29$ & $3.01 \pm 0.25$ \\
+variance error ($\times 10^{-2}$) & $\mathbf{0.27 \pm 0.06}$ & $0.57 \pm 0.06$ & $0.91 \pm 0.04$ & $0.53 \pm 0.05$ & $3.12 \pm 0.06$ \\
+running time (min) & $11.1$ & $11.4$ & $11.2$ & $8.0$ & $6.8$ \\
+\midrule
+$P = 384$ & RC-SGLD & SC-SGLD & IC-SGLD & CC-SGLD & SGLD \\
+\midrule
+maximal bias ($\times 10^{-3}$) & $3.09 \pm 0.32$ & $3.18 \pm 0.26$ & $3.04 \pm 0.34$ & $2.91 \pm 0.29$ & $5.90 \pm 0.25$ \\
+variance error ($\times 10^{-2}$) & $2.49 \pm 0.05$ & $2.49 \pm 0.04$ & $2.54 \pm 0.03$ & $2.51 \pm 0.04$ & $5.27 \pm 0.05$ \\
+running time (min) & $14.8$ & $14.8$ & $14.7$ & $9.6$ & $6.8$ \\
+\bottomrule
+\end{tabular}
+\caption{The maximal bias and the variance error at $Nh = 10^5$, with $2$ standard errors over the $32$ chains, and the running time of the integrators of Figure~\ref{fig: logistic bias}, NC-SGLM and SGLM (top) and NC-SGLD and SGLD (bottom). The running time is measured on an AMD Ryzen 9 9950X3D with the $32$ chains run in parallel on $32$ threads. The smallest maximal bias and variance error are in bold.}
+\label{tab: logistic}
+\end{table}
+
+In the right panel of Figure~\ref{fig: logistic bias} and in Table~\ref{tab: logistic}, RC-SGLD, SC-SGLD, IC-SGLD and CC-SGLD reach a common plateau, at about half the maximal bias and variance error of SGLD. As \eqref{eq: nc sgld bias} predicts for RC, SC and IC, which satisfy the polynomial bound \eqref{eq: corrector conditions}, the noise correction leaves the term of the Euler--Maruyama discretization, which depends neither on the noise corrector nor on the batch size; CC-SGLD, which \eqref{eq: nc sgld bias} does not cover, reaches the same plateau. This term is about as large as the term with $\mathcal C$ in \eqref{eq: sgld bias}: the maximal bias of SGLD is about the sum of those of SGLM and of the NC-SGLD integrators.
+
+In the left panel and in Table~\ref{tab: logistic}, every NC-SGLM integrator has a smaller maximal bias and variance error than SGLM and than every NC-SGLD integrator, and RC-SGLM has the smallest, by a clear margin in the variance error. The capping probability of RC-SGLM, estimated from $10^5$ draws of NUTS, is about $10^{-3}$, so \eqref{eq: rc identity} fails only in a fraction of about $10^{-3}$ of the steps, while CC, SC and IC, which do not satisfy \eqref{eq: corrector square}, leave a term of order $h^3$ in $2h\, \mathcal S_h\bigl( \hat{\mathcal C}_P \bigr)^2$ in every step.
+
+In Table~\ref{tab: logistic}, every noise-corrected integrator runs slower than SGLM and SGLD at the same number of evaluations of the stochastic gradient per step, even with $d = 5$, since it also computes the noise factor. The linear noise factor of CC adds the least time, and the noise factors of RC, SC and IC, computed by the eigendecomposition of $\hat{\mathcal C}_P$, add the most.
+
+\input{deblurring}
+
+\section{Conclusion}
+\label{sec: conclusion}
+
+To the best of our knowledge, our results are the first to establish second order accuracy with a batch covariance correction. The construction of NC-SGLM is explicit: each step multiplies the injected noise of SGLM by the noise factor, which applies a noise corrector satisfying the polynomial bound \eqref{eq: corrector conditions} to the batch approximation \eqref{eq: covariance approximation}. For every such noise corrector and every batch size $P \Ge 2$, Theorems~\ref{thm: mse}, \ref{thm: uniform weak} and~\ref{thm: bias} bound the MSE by a constant times $(Nh)^{-1} + h^4$, the weak error uniformly in time, and the numerical bias by a constant times $h^2$. Under Gaussian gradient noise and the additional polynomial bound \eqref{eq: corrector square}, Theorem~\ref{thm: gaussian bias} separates the coefficient of $h^2$ in the numerical bias into the LM coefficient $\mathsf K^{\mathrm{LM}}(f)$ of the discretization and the coefficient $\mathsf K^{\mathrm{SG}}(f)/P$ of the noise correction.
+
+NC-SGLM evaluates each batch at both $Y_k$ and $Z_k$, and thus uses twice as many stochastic gradients per step as SGLM with the same batch size. In high dimensions, both the cost and the accuracy of NC-SGLM depend on the noise factor: its computation requires in general an eigendecomposition, which is expensive, and CC, with its linear noise factor, does not satisfy the polynomial bound. Theorems~\ref{thm: mse}, \ref{thm: uniform weak} and~\ref{thm: bias} extend to CC-SGLM when the moments of the gradient noise are bounded uniformly in $x$, and in the image deblurring problem of Section~\ref{subsec: deblurring}, with $d = 4096$, CC-SGLM has smaller errors than SGLM, CC-SGLD and SGLD. At a finite step size, NC-SGLM can be less accurate than SGLM, and its comparison with SGLM rests on the capping probability, whose relation to the accuracy is only formal. The underlying obstacle is a large gradient noise: under \eqref{eq: capping condition}, the estimated covariance of the batch noise exceeds the covariance of the injected noise along the eigenvectors of $\hat{\mathcal C}_P(Y_k;\bm\xi_k)$ with eigenvalues above $2/h$, and no reduction of the injected noise, capped or not, restores the fluctuation--dissipation relation along them.
+
+Future work follows two lines. On the application side, it includes efficient implementations of the noise factor, the combination with variance reduction approaches, and realistic applications in high-dimensional Bayesian inference. On the theoretical side, it includes a rigorous analysis of the noise correction for the underdamped Langevin dynamics, whose damping rate is a free parameter. A large damping rate raises the diffusion required by the fluctuation--dissipation relation above a large gradient noise, as in SGHMC \citep{chen2014stochastic} and NOGIN \citep{matthews2018langevin}, so that reducing the injected noise can still restore this relation.
+
+\subsection*{Data availability}
+The code of the numerical experiments is available at \url{https://github.com/xuda-ye-math/NC-SGLM}, with the commands that regenerate the numerical results.
+
+\subsection*{Declaration of AI use}
+The authors used Claude (Opus 5.5 \& Fable 5.2) in deriving part of the results, in checking the correctness of the proofs, and in writing the code of the numerical experiments. The authors hold full responsibility for the content of this paper.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+
+\input{appendix}
+
+\end{document}

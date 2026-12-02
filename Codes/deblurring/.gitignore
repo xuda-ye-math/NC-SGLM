@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+*.partial
+outputs/reference_run/
+outputs/formal_sampling/*/*.checkpoint.npz

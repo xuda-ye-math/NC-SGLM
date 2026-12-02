@@ -1,0 +1,61 @@
+target:
+  model_sha256: aefa0ea69543f36079ae790d26e4d36cf61bccf124a6ab5c406de8802c83f042
+
+comparison:
+  h: 0.05
+  replicates: 20
+  seeds: [202624000, 202624001, 202624002, 202624003, 202624004, 202624005, 202624006, 202624007, 202624008, 202624009, 202624010, 202624011, 202624012, 202624013, 202624014, 202624015, 202624016, 202624017, 202624018, 202624019]
+  burn_updates: 1000
+  retained_updates: 4000000
+  batches:
+    CC-SGLM: 2048
+    SGLM: 4096
+    CC-SGLD: 4096
+    SGLD: 4096
+  component_gradient_evaluations_per_update: 4096
+  component_gradient_evaluations_per_replicate_including_burn: 16388096000
+  execution_order: [CC-SGLM, SGLM, CC-SGLD, SGLD]
+
+statistics:
+  block_updates_at_main_h: 1000
+  checkpoint_updates: 100000
+  analysis_physical_times: [500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000]
+
+execution:
+  cpu_worker_processes: 10
+
+sampler:
+  chains: 4
+  warmup_per_chain: 5000
+  seed: 202626000
+  target_acceptance: 0.9
+  maximum_tree_depth: 10
+  chain_method: vectorized
+  transform: matrix
+  initial_scale: 0.5
+
+storage:
+  transaction_draws_per_chain: 2000
+  base_block_draws: 250
+  stats_batch: 16
+
+reference:
+  draws_per_chain: 200000
+  wall_seconds_per_segment: 21600
+  finalization_reserve_seconds: 2700
+  minimum_free_gib_after_projection: 25
+
+analysis:
+  milestones_per_chain: [20000, 40000, 80000, 160000, 200000]
+  rhat_strictly_below: 1.01
+  functional_bulk_and_tail_ess_at_least: 1000
+  maximum_tree_depth_saturation_fraction: 0.001
+  raw_vs_stein_standardized_rms_at_most: 2.0
+  paper_scale:
+    function_rms_mcse_max: 0.000247195512365
+    relative_variance_rms_mcse_max: 0.0010330170752
+  strict:
+    function_rms_mcse_max: 0.000025
+    function_max_mcse_max: 0.0001
+    relative_variance_rms_mcse_max: 0.0001
+    relative_variance_max_mcse_max: 0.001

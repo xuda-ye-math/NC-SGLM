@@ -1,0 +1,183 @@
+\subsection{Comparing CC-SGLM and CC-SGLD in Bayesian image deblurring}
+\label{subsec: deblurring}
+
+We compare CC-SGLM, SGLM, CC-SGLD and SGLD by their errors in posterior
+expectations and marginal variances, at the same step size and the same
+number of evaluations of the stochastic gradient per step.
+
+The clean image $x_\star$ is the grayscale \texttt{camera} photograph
+from scikit-image \citep{vanderwalt2014scikit}, resized from
+$512\times512$ to $64\times64$ pixels by antialiased bilinear
+interpolation.  Its intensities are scaled to $[0,1]$ and centered by
+subtracting $0.5$, giving $d=4096$ unknowns.  We index pixels by row and
+column $(a,b)\in\{0,\ldots,63\}^2$ and generate four observations
+\begin{equation*}
+    y^{(i)}=Hx_\star+\varepsilon^{(i)},\qquad i=1,\ldots,4.
+\end{equation*}
+The blur $H$ is a separable $5\times5$ Gaussian convolution with standard
+deviation $0.8$ pixels:
+\begin{equation*}
+    (Hx)_{a,b}=\sum_{r,s=-2}^{2}w_rw_s\,x_{\mathcal R(a+r),\mathcal R(b+s)},
+    \qquad
+    w_r=\frac{\exp[-r^2/(2(0.8)^2)]}
+    {\sum_{\ell=-2}^{2}\exp[-\ell^2/(2(0.8)^2)]}.
+\end{equation*}
+The reflection map
+\begin{equation*}
+    \mathcal R(q)=
+    \begin{cases}
+        -q-1, & q<0,\\
+        q, & 0\Le q\Le63,\\
+        127-q, & q>63
+    \end{cases}
+\end{equation*}
+implements reflective boundary conditions for the indices used above.
+Each noise entry is the sum of an independent $\mathcal N(0,0.015^2)$
+variable and, with probability $0.01$, an independent
+$\mathcal N(0,0.15^2)$ variable.  The entries are independent across pixels
+and observations, with distribution
+$0.99\,\mathcal N(0,0.015^2)+0.01\,\mathcal N(0,0.015^2+0.15^2)$.
+Figure~\ref{fig: deblurring task} illustrates the Bayesian deblurring task
+of inferring the clean image from the four blurred, noisy observations.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/deblurring_illustration.pdf}
+\caption{The clean image $x_\star$ (left), the blurred image $Hx_\star$
+(middle) and one observation $y^{(1)}$ (right).  The upper arrows show
+blurring and noise addition.  The lower arrow denotes the inverse task:
+inferring the clean image from the four observations.}
+\label{fig: deblurring task}
+\end{figure}
+
+The posterior $\pi$ has a Gaussian smoothness prior and
+a pseudo-Huber likelihood.  Its potential is
+\begin{equation*}
+    U(x)=\frac12 x^\top Qx+
+    \sum_{i=1}^4\sum_{p=1}^d
+    \rho_\delta\!\left(\frac{(Hx-y^{(i)})_p}{\sigma}\right),
+    \qquad
+    \rho_\delta(r)=\delta^2\!\left(\sqrt{1+(r/\delta)^2}-1\right),
+\end{equation*}
+with $\sigma=0.015$, $\delta=2$ and $Q=0.25I_d+128D^\top D$, where $D$
+takes first differences between neighboring pixels without periodic
+wraparound.  The prior favors smooth images, and the pseudo-Huber
+likelihood limits the influence of outliers.  We sample the $4d=16384$
+likelihood terms independently with replacement and compute the prior
+gradient exactly.  The potential is smooth and strongly convex, and the
+bounded derivative of $\rho_\delta$ gives gradient-noise moments bounded
+uniformly in $x$.  Thus the gradient noise satisfies the condition
+\eqref{eq: bounded noise} for CC-SGLM.
+
+To reduce posterior anisotropy, all integrators use the same fixed
+preconditioner, constructed at the
+maximum a posteriori (MAP) estimate
+$x_{\rm MAP}=\operatorname*{arg\,min}_x U(x)$.  Replacing the likelihood
+curvatures by their average gives the approximate inverse Hessian
+\begin{equation*}
+    \mathsf A=\left(Q+\frac{4\overline w}{\sigma^2}H^\top H\right)^{-1},
+    \qquad
+    \overline w=\frac1{4d}\sum_{i=1}^4\sum_{p=1}^d
+    \left[1+\left(\frac{(Hx_{\rm MAP}-y^{(i)})_p}{\sigma\delta}\right)^2\right]^{-3/2}.
+\end{equation*}
+We apply each integrator to the transformed potential
+\begin{equation*}
+    T=\mathsf A^{1/2},\qquad x=x_{\rm MAP}+Tz,\qquad
+    \widetilde U(z)=U(x_{\rm MAP}+Tz).
+\end{equation*}
+The transformation is implemented in discrete cosine coordinates, where
+$H$ and $Q$ are diagonal.  We write $s_p=\sqrt{\mathsf A_{pp}}$ for its
+scale at pixel $p$.
+
+All integrators use the step size $h=0.05$ and $4096$ evaluations of the
+stochastic gradient per step: $P=2048$ for CC-SGLM, which evaluates the batch
+twice, and $P=4096$ for SGLM, CC-SGLD and SGLD, which evaluate it once.
+Each integrator runs $20$ paired chains, with $1000$ burn-in steps and
+$N=4\times10^6$ retained steps per chain over the time duration
+$Nh=2\times10^5$.  Reference expectations and variances are estimated
+from four full-gradient NUTS chains \citep{hoffman2014no}, each with
+$2\times10^5$ retained draws.
+
+The expectation MSE uses $16$ pixels at the intersections of rows
+$8$, $24$, $40$ and $56$ with columns $8$, $24$, $40$ and $56$, counting
+from zero.  At each selected pixel $p$, set
+$u_p(x)=(x_p-x_{{\rm MAP},p})/s_p$ and take the two bounded test functions
+\begin{equation*}
+    f_{p,1}(x)=\cos u_p(x),\qquad
+    f_{p,2}(x)=\exp[-u_p(x)^2/2].
+\end{equation*}
+These give $K=32$ test functions
+$f_1,\ldots,f_K$ with bounded derivatives.  For chain $r$, let
+$\widehat\pi_r(f_j)$ be the time average of $f_j$ and $\widehat v_{r,p}$
+the estimated marginal variance at pixel $p$, both computed after burn-in.
+With the NUTS reference values $\pi_{\rm ref}(f_j)$ and $v_p^{\rm ref}$,
+we report the expectation MSE and the root mean square (RMS) error of
+the variances,
+\begin{align*}
+    \text{expectation MSE}
+    &=\frac1{20K}\sum_{r=1}^{20}\sum_{j=1}^K
+    \bigl(\widehat\pi_r(f_j)-\pi_{\rm ref}(f_j)\bigr)^2,\\
+    \text{variance RMS error (\%)}
+    &=100\left[\frac1{20d}\sum_{r=1}^{20}\sum_{p=1}^d
+    \left(\frac{\widehat v_{r,p}}{v_p^{\rm ref}}-1\right)^2\right]^{1/2}.
+\end{align*}
+Both metrics use the original pixel coordinates.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/deblurring_accuracy.pdf}
+\caption{The expectation MSE (left) and the variance RMS error
+(right) of CC-SGLM, SGLM, CC-SGLD and SGLD against the time duration $Nh$
+after burn-in, over $20$ paired chains and against the NUTS reference.
+The solid curves are CC-SGLM and CC-SGLD, and the dashed curves are SGLM
+and SGLD.}
+\label{fig: deblurring accuracy}
+\end{figure}
+
+\begin{table}[htb]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+ & CC-SGLM & SGLM & CC-SGLD & SGLD \\
+\midrule
+expectation MSE ($\times10^{-5}$) & $\mathbf{0.535}$ & $5.015$ & $4.311$ & $16.817$ \\
+variance RMS error (\%) & $\mathbf{0.978}$ & $2.743$ & $2.669$ & $5.178$ \\
+running time per chain (min) & $96.5$ & $84.9$ & $94.7$ & $77.5$ \\
+\bottomrule
+\end{tabular}
+\caption{Errors at $Nh=2\times10^5$ and running time per chain for the
+integrators of Figure~\ref{fig: deblurring accuracy}.  The integrators run
+on an Intel Xeon Gold 5220R with the $20$ chains run in parallel in $10$
+worker processes.  The smallest errors are in bold.}
+\label{tab: deblurring}
+\end{table}
+
+In Figure~\ref{fig: deblurring accuracy}, both error metrics initially
+decrease for all four integrators.  The errors of SGLD, CC-SGLD and SGLM then
+approach plateaus, while those of CC-SGLM continue to decrease over most of
+the displayed range.  At the final time duration
+(Table~\ref{tab: deblurring}), CC-SGLM reduces the expectation MSE by factors
+of $9.38$, $8.06$ and $31.45$ relative to SGLM, CC-SGLD and SGLD,
+respectively.  The corresponding reductions in the variance RMS error are
+factors of $2.80$, $2.73$ and $5.29$.  Unlike in
+Section~\ref{subsec: logistic}, SGLM is slower than SGLD here because the
+Gaussian shift $Z_k - Y_k$ of SGLM requires an additional inverse cosine
+transform.  CC
+already requires this transform in CC-SGLD, so CC-SGLM adds
+little overhead.
+
+The expectation-error curve of CC-SGLM is consistent with the two terms in
+the MSE bound \eqref{eq: mse bound}, which holds for CC-SGLM under
+\eqref{eq: bounded noise}: a sampling error that decreases with
+$Nh$ and a step-size contribution that remains at long time durations.
+Here $h^4=6.25\times10^{-6}$ is on the same scale as the final value
+$5.35\times10^{-6}$ for the expectation MSE, although a comparison at a single step size does
+not establish the order of accuracy.  SGLM retains the gradient-noise
+contribution that is first order in $h$ in \eqref{eq: sglm bound}.  CC
+removes this contribution from CC-SGLM and CC-SGLD, but CC-SGLD
+keeps the Euler--Maruyama step, whose term of first order is the right
+side of \eqref{eq: nc sgld bias} for the noise correctors satisfying the
+polynomial bound \eqref{eq: corrector conditions}.
+The lower errors of CC-SGLM in both panels are therefore consistent with
+the bias of second order of CC-SGLM and the bias of first order of CC-SGLD.

@@ -1,0 +1,50 @@
+{
+  "reference": {
+    "chains": 4,
+    "draws_per_chain": 200000,
+    "summary_sha256": "27f8f828a695c76e07c14096530686d776e78e44c6e5bd26fcba5b0ec5c5f810",
+    "diagnostics_sha256": "db0ed54736c7f4ddd4ee38205fd907e0f0189952e6f699ce24cfbfe71a4a614f"
+  },
+  "metrics": {
+    "CC-SGLM": {
+      "expectation_mse": 5.347803278296743e-06,
+      "relative_variance_rms_percent": 0.9781399694785667,
+      "per_chain_elapsed_minutes": 96.50810924810358
+    },
+    "SGLM": {
+      "expectation_mse": 5.0149509478314514e-05,
+      "relative_variance_rms_percent": 2.7429393338055394,
+      "per_chain_elapsed_minutes": 84.94623655913978
+    },
+    "CC-SGLD": {
+      "expectation_mse": 4.311355028893577e-05,
+      "relative_variance_rms_percent": 2.668510747126019,
+      "per_chain_elapsed_minutes": 94.67600762808385
+    },
+    "SGLD": {
+      "expectation_mse": 0.00016816591729592584,
+      "relative_variance_rms_percent": 5.177558459575571,
+      "per_chain_elapsed_minutes": 77.45098039215685
+    }
+  },
+  "comparisons": {
+    "SGLM": {
+      "expectation_error_ratio_over_CC-SGLM": 9.377590548597547,
+      "variance_error_ratio_over_CC-SGLM": 2.8042401081593296
+    },
+    "CC-SGLD": {
+      "expectation_error_ratio_over_CC-SGLM": 8.06191777171491,
+      "variance_error_ratio_over_CC-SGLM": 2.72814814892859
+    },
+    "SGLD": {
+      "expectation_error_ratio_over_CC-SGLM": 31.445793449134896,
+      "variance_error_ratio_over_CC-SGLM": 5.293269492233977
+    }
+  },
+  "timing": {
+    "CC_methods": "complete measured elapsed time",
+    "SGLD": "(65 + 50/60) * 4.0/3.4 minutes",
+    "SGLM": "(65 + 50/60) * 4.0/3.1 minutes",
+    "interpretation": "elapsed time for one chain under the 10-worker, two-chains-per-worker allocation"
+  }
+}

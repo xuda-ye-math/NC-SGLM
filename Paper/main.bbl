@@ -1,0 +1,235 @@
+\begin{thebibliography}{32}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Ahn et~al.(2012)Ahn, Korattikara, and Welling]{ahn2012bayesian}
+Sungjin Ahn, Anoop Korattikara, and Max Welling.
+\newblock Bayesian posterior sampling via stochastic gradient {Fisher} scoring.
+\newblock In \emph{International Conference on Machine Learning}, 2012.
+
+\bibitem[Baker et~al.(2019)Baker, Fearnhead, Fox, and Nemeth]{baker2019control}
+Jack Baker, Paul Fearnhead, Emily~B. Fox, and Christopher Nemeth.
+\newblock Control variates for stochastic gradient {MCMC}.
+\newblock \emph{Statistics and Computing}, 29\penalty0 (3):\penalty0 599--615,
+  2019.
+\newblock \doi{10.1007/s11222-018-9826-2}.
+
+\bibitem[Chatterji et~al.(2018)Chatterji, Flammarion, Ma, Bartlett, and
+  Jordan]{chatterji2018theory}
+Niladri~S. Chatterji, Nicolas Flammarion, Yi-An Ma, Peter~L. Bartlett, and
+  Michael~I. Jordan.
+\newblock On the theory of variance reduction for stochastic gradient {Monte}
+  {Carlo}.
+\newblock In \emph{International Conference on Machine Learning}, volume~80 of
+  \emph{Proceedings of Machine Learning Research}, pages 764--773, 2018.
+
+\bibitem[Chatterji et~al.(2022)Chatterji, Bartlett, and
+  Long]{chatterji2022oracle}
+Niladri~S. Chatterji, Peter~L. Bartlett, and Philip~M. Long.
+\newblock Oracle lower bounds for stochastic gradient sampling algorithms.
+\newblock \emph{Bernoulli}, 28\penalty0 (2):\penalty0 1074--1092, 2022.
+\newblock \doi{10.3150/21-BEJ1377}.
+
+\bibitem[Chen et~al.(2026)Chen, Chewi, Daskalakis, and
+  Rakhlin]{chen2026stochastic}
+Fan Chen, Sinho Chewi, Constantinos Daskalakis, and Alexander Rakhlin.
+\newblock High-accuracy log-concave sampling with stochastic queries.
+\newblock In \emph{Conference on Learning Theory}, volume 336 of
+  \emph{Proceedings of Machine Learning Research}, pages 1341--1372, 2026.
+
+\bibitem[Chen et~al.(2014)Chen, Fox, and Guestrin]{chen2014stochastic}
+Tianqi Chen, Emily~B. Fox, and Carlos Guestrin.
+\newblock Stochastic gradient {Hamiltonian} {Monte} {Carlo}.
+\newblock In \emph{International Conference on Machine Learning}, volume~32 of
+  \emph{Proceedings of Machine Learning Research}, pages 1683--1691, 2014.
+
+\bibitem[Cheng et~al.(2018)Cheng, Chatterji, Bartlett, and
+  Jordan]{cheng2018underdamped}
+Xiang Cheng, Niladri~S. Chatterji, Peter~L. Bartlett, and Michael~I. Jordan.
+\newblock Underdamped {Langevin} {MCMC}: a non-asymptotic analysis.
+\newblock In \emph{Conference on Learning Theory}, volume~75 of
+  \emph{Proceedings of Machine Learning Research}, pages 300--323, 2018.
+
+\bibitem[Dalalyan and Karagulyan(2019)]{dalalyan2017user}
+Arnak~S. Dalalyan and Avetik Karagulyan.
+\newblock User-friendly guarantees for the {Langevin} {Monte} {Carlo} with
+  inaccurate gradient.
+\newblock \emph{Stochastic Processes and their Applications}, 129\penalty0
+  (12):\penalty0 5278--5311, 2019.
+\newblock \doi{10.1016/j.spa.2019.02.016}.
+
+\bibitem[Das et~al.(2023)Das, Nagaraj, and Raj]{das2023utilising}
+Aniket Das, Dheeraj~M. Nagaraj, and Anant Raj.
+\newblock Utilising the {CLT} structure in stochastic gradient based sampling:
+  improved analysis and faster algorithms.
+\newblock In \emph{Conference on Learning Theory}, volume 195 of
+  \emph{Proceedings of Machine Learning Research}, pages 4072--4129, 2023.
+
+\bibitem[Dubey et~al.(2016)Dubey, Reddi, Williamson, P{\'o}czos, Smola, and
+  Xing]{dubey2016variance}
+Kumar~Avinava Dubey, Sashank~J. Reddi, Sinead~A. Williamson, Barnab{\'a}s
+  P{\'o}czos, Alexander~J. Smola, and Eric~P. Xing.
+\newblock Variance reduction in stochastic gradient {Langevin} dynamics.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~29, 2016.
+
+\bibitem[Durmus et~al.(2019)Durmus, Majewski, and
+  Miasojedow]{durmus2019analysis}
+Alain Durmus, Szymon Majewski, and B{\l}a{\.z}ej Miasojedow.
+\newblock Analysis of {Langevin} {Monte} {Carlo} via convex optimization.
+\newblock \emph{Journal of Machine Learning Research}, 20\penalty0
+  (73):\penalty0 1--46, 2019.
+
+\bibitem[Hairer and Mattingly(2011)]{hairer2008yet}
+Martin Hairer and Jonathan~C. Mattingly.
+\newblock Yet another look at {Harris}' ergodic theorem for {Markov} chains.
+\newblock In Robert~C. Dalang, Marco Dozzi, and Francesco Russo, editors,
+  \emph{Seminar on Stochastic Analysis, Random Fields and Applications {VI}},
+  volume~63 of \emph{Progress in Probability}, pages 109--117.
+  Birkh{\"a}user/Springer Basel, 2011.
+\newblock \doi{10.1007/978-3-0348-0021-1_7}.
+
+\bibitem[Hoffman and Gelman(2014)]{hoffman2014no}
+Matthew~D. Hoffman and Andrew Gelman.
+\newblock The {No-U-Turn} sampler: adaptively setting path lengths in
+  {Hamiltonian} {Monte} {Carlo}.
+\newblock \emph{Journal of Machine Learning Research}, 15\penalty0
+  (47):\penalty0 1593--1623, 2014.
+
+\bibitem[Huang et~al.(2024)Huang, Zou, Dong, Ma, and Zhang]{huang2024faster}
+Xunpeng Huang, Difan Zou, Hanze Dong, Yi-An Ma, and Tong Zhang.
+\newblock Faster sampling via stochastic gradient proximal sampler.
+\newblock In \emph{International Conference on Machine Learning}, volume 235 of
+  \emph{Proceedings of Machine Learning Research}, pages 20559--20596, 2024.
+
+\bibitem[Kubo(1966)]{kubo1966fluctuation}
+Ryogo Kubo.
+\newblock The fluctuation-dissipation theorem.
+\newblock \emph{Reports on Progress in Physics}, 29\penalty0 (1):\penalty0 255,
+  1966.
+\newblock \doi{10.1088/0034-4885/29/1/306}.
+
+\bibitem[Leimkuhler and Matthews(2013)]{leimkuhler2013rational}
+Benedict Leimkuhler and Charles Matthews.
+\newblock Rational construction of stochastic numerical methods for molecular
+  sampling.
+\newblock \emph{Applied Mathematics Research eXpress}, 2013\penalty0
+  (1):\penalty0 34--56, 2013.
+\newblock \doi{10.1093/amrx/abs010}.
+
+\bibitem[Leimkuhler et~al.(2014)Leimkuhler, Matthews, and
+  Tretyakov]{leimkuhler2014long}
+Benedict Leimkuhler, Charles Matthews, and Michael~V. Tretyakov.
+\newblock On the long-time integration of stochastic gradient systems.
+\newblock \emph{Proceedings of the Royal Society A: Mathematical, Physical and
+  Engineering Sciences}, 470\penalty0 (2170):\penalty0 20140120, 2014.
+\newblock \doi{10.1098/rspa.2014.0120}.
+
+\bibitem[Lohweg(2012)]{lohweg2012banknote}
+Volker Lohweg.
+\newblock Banknote authentication.
+\newblock UCI Machine Learning Repository, 2012.
+
+\bibitem[Lu et~al.(2025)Lu, Ye, and Zhou]{lu2025mse}
+Jianfeng Lu, Xuda Ye, and Zhennan Zhou.
+\newblock Mean square error analysis of stochastic gradient and
+  variance-reduced sampling algorithms.
+\newblock arXiv:2511.04413, 2025.
+
+\bibitem[Matthews and Weare(2018)]{matthews2018langevin}
+Charles Matthews and Jonathan Weare.
+\newblock {Langevin} {Markov} chain {Monte} {Carlo} with stochastic gradients.
+\newblock arXiv:1805.08863, 2018.
+
+\bibitem[Mattingly et~al.(2010)Mattingly, Stuart, and
+  Tretyakov]{mattingly2010convergence}
+Jonathan~C. Mattingly, Andrew~M. Stuart, and Michael~V. Tretyakov.
+\newblock Convergence of numerical time-averaging and stationary measures via
+  {Poisson} equations.
+\newblock \emph{SIAM Journal on Numerical Analysis}, 48\penalty0 (2):\penalty0
+  552--577, 2010.
+\newblock \doi{10.1137/090770527}.
+
+\bibitem[Paulin and Whalley(2026)]{paulin2026theoretical}
+Daniel Paulin and Peter~A. Whalley.
+\newblock Theoretical guarantees for stochastic gradient sampling methods via
+  {Gaussian} convolution inequalities.
+\newblock arXiv:2604.24632, 2026.
+
+\bibitem[Paulin et~al.(2025)Paulin, Whalley, Chada, and
+  Leimkuhler]{paulin2025sampling}
+Daniel Paulin, Peter~A. Whalley, Neil~K. Chada, and Benedict Leimkuhler.
+\newblock Sampling from {Bayesian} neural network posteriors with symmetric
+  minibatch splitting {Langevin} dynamics.
+\newblock In \emph{International Conference on Artificial Intelligence and
+  Statistics}, volume 258 of \emph{Proceedings of Machine Learning Research},
+  pages 5014--5022, 2025.
+
+\bibitem[Roy et~al.(2022)Roy, Shen, Balasubramanian, and
+  Ghadimi]{roy2022stochastic}
+Abhishek Roy, Lingqing Shen, Krishnakumar Balasubramanian, and Saeed Ghadimi.
+\newblock Stochastic zeroth-order discretizations of {Langevin} diffusions for
+  {Bayesian} inference.
+\newblock \emph{Bernoulli}, 28\penalty0 (3):\penalty0 1810--1834, 2022.
+\newblock \doi{10.3150/21-BEJ1400}.
+
+\bibitem[Sanz-Serna and Zygalakis(2021)]{sanz2021wasserstein}
+Jes{\'u}s~Mar{\'\i}a Sanz-Serna and Konstantinos~C. Zygalakis.
+\newblock Wasserstein distance estimates for the distributions of numerical
+  approximations to ergodic stochastic differential equations.
+\newblock \emph{Journal of Machine Learning Research}, 22\penalty0
+  (242):\penalty0 1--37, 2021.
+
+\bibitem[Sekkat and Stoltz(2023)]{sekkat2023minibatching}
+Inass Sekkat and Gabriel Stoltz.
+\newblock Mini-batching error and adaptive {Langevin} dynamics.
+\newblock \emph{Journal of Machine Learning Research}, 24\penalty0
+  (329):\penalty0 1--58, 2023.
+
+\bibitem[Talay and Tubaro(1990)]{talay1990expansion}
+Denis Talay and Luciano Tubaro.
+\newblock Expansion of the global error for numerical schemes solving
+  stochastic differential equations.
+\newblock \emph{Stochastic Analysis and Applications}, 8\penalty0 (4):\penalty0
+  483--509, 1990.
+\newblock \doi{10.1080/07362999008809220}.
+
+\bibitem[van~der Walt et~al.(2014)van~der Walt, Sch{\"o}nberger,
+  Nunez-Iglesias, Boulogne, Warner, Yager, Gouillart, Yu, and {the scikit-image
+  contributors}]{vanderwalt2014scikit}
+St{\'e}fan van~der Walt, Johannes~L. Sch{\"o}nberger, Juan Nunez-Iglesias,
+  Fran{\c c}ois Boulogne, Joshua~D. Warner, Neil Yager, Emmanuelle Gouillart,
+  Tony Yu, and {the scikit-image contributors}.
+\newblock scikit-image: image processing in {Python}.
+\newblock \emph{PeerJ}, 2:\penalty0 e453, 2014.
+\newblock \doi{10.7717/peerj.453}.
+
+\bibitem[Vollmer et~al.(2016)Vollmer, Zygalakis, and
+  Teh]{vollmer2016exploration}
+Sebastian~J. Vollmer, Konstantinos~C. Zygalakis, and Yee~Whye Teh.
+\newblock Exploration of the (non-)asymptotic bias and variance of stochastic
+  gradient {Langevin} dynamics.
+\newblock \emph{Journal of Machine Learning Research}, 17\penalty0
+  (159):\penalty0 1--48, 2016.
+
+\bibitem[Welling and Teh(2011)]{welling2011bayesian}
+Max Welling and Yee~Whye Teh.
+\newblock {Bayesian} learning via stochastic gradient {Langevin} dynamics.
+\newblock In \emph{International Conference on Machine Learning}, pages
+  681--688, 2011.
+
+\bibitem[Ye(2026)]{ye2026mse}
+Xuda Ye.
+\newblock Mean square error analysis of stochastic {Runge--Kutta} integrators.
+\newblock arXiv:2609.11528, 2026.
+
+\bibitem[Ye et~al.(2026)Ye, Wang, Lin, and Kong]{ye2026sglm}
+Xuda Ye, Yuliang Wang, Guang Lin, and Cindy~Xiangrui Kong.
+\newblock Stochastic gradient {Leimkuhler--Matthews} integrator with second
+  order discretization error.
+\newblock arXiv:2610.24781, 2026.
+
+\end{thebibliography}

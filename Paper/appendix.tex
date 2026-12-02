@@ -1,0 +1,1990 @@
+\section{Setting and tools}
+\label{app: tools}
+
+This appendix collects the setting and the tools shared by the proofs of Theorems~\ref{thm: mse}, \ref{thm: uniform weak}, \ref{thm: bias} and \ref{thm: gaussian bias}. Appendix~\ref{app: setting} sets up the probability space, the splitting of a step of NC-SGLM and the bounds on the stochastic gradient and the noise factor used below. Appendix~\ref{app: modified} recalls the modified class of \citep[Section~4]{ye2026sglm}, and Lemma~\ref{lem: regular} bounds the modified class and the Poisson solution $\phi_0$ under Assumption~\ref{ass: f}. Lemma~\ref{lem: invariant} in Appendix~\ref{app: invariant} bounds the moments of the chain and gives its invariant distribution $\mu_h$, and Lemma~\ref{lem: local} in Appendix~\ref{app: local} shows that the local weak error of NC-SGLM against the modified dynamics is of order $h^3$. Throughout this appendix, the noise corrector $\mathcal S_h$ satisfies the polynomial bound \eqref{eq: corrector conditions}, and the noise corrector enters the proofs only through the bounds \eqref{eq: factor bounds} on the noise factor. The thresholds on the step size in the results of \citep{ye2026sglm} used below are included in $h_0$. Table~\ref{tab: symbols} lists the key symbols used in the proofs.
+
+\begin{table}[!htb]
+\centering
+\begin{tabular}{@{}lp{140mm}@{}}
+\toprule
+\textbf{symbol} & \textbf{definition} \\
+\midrule
+\multicolumn{2}{@{}l}{$\blacktriangleright$ \textit{one step of NC-SGLM}} \\
+$Y_k$, $Z_k$ & state of the Markov chain and sample of \eqref{eq: nc sglm} \\
+$\chi_k$, $\bm\xi_k$ & Gaussian vector and batch of the step $k$ \\
+$\mathcal F_k$, $\mathbb E_k$ & filtration and conditional expectation, defined in \eqref{eq: filtration} \\
+$\hat g_P$ & batch gradient, defined in \eqref{eq: batch gradient} \\
+$\mathcal C$, $\hat{\mathcal C}_P$ & covariance matrix of the stochastic gradient and batch approximation of $\mathcal C/P$, defined in \eqref{eq: covariance} and \eqref{eq: covariance approximation} \\
+$\mathcal S_h\bigl( \hat{\mathcal C}_P \bigr)$ & noise factor of the noise corrector $\mathcal S_h$, defined after \eqref{eq: corrector conditions} and bounded in \eqref{eq: factor bounds} \\
+$\bar\Lambda$ & supremum of the norm of the Jacobian of the batch gradient over the unit ball, defined in \eqref{eq: jacobian sup} \\
+$D_k$, $\zeta_k$ & SGLM displacement and noise correction, defined in \eqref{eq: step split} \\
+$\widebar D_k$ & LM step, defined in \eqref{eq: lm step} \\
+$\hat\zeta_0$ & difference between the states after one step of NC-SGLM and LM, defined in \eqref{eq: comparison difference} \\
+\midrule
+\multicolumn{2}{@{}l}{$\blacktriangleright$ \textit{modified class}} \\
+$\tilde f_h$ & modified test function, defined in \eqref{eq: modified test function} \\
+$\tilde U_h$ & modified potential, defined in \eqref{eq: modified potential} \\
+$\tilde\pi_h$, $\tilde{\mathcal L}_h$ & modified target and generator of the modified dynamics, defined in \eqref{eq: modified target} \\
+$\tilde Y_k(s)$ & solution of the modified dynamics from $Y_k$, defined in \eqref{eq: modified step} \\
+$\tilde\phi_h$ & modified discrete Poisson solution, defined in \eqref{eq: modified poisson} \\
+$\phi_0$ & solution of the Poisson equation \eqref{eq: poisson}, defined in \eqref{eq: poisson solution} \\
+$\Upsilon_k$, $\Psi_k$ & discretization term and martingale difference, defined in \eqref{eq: Upsilon Psi} \\
+\midrule
+\multicolumn{2}{@{}l}{$\blacktriangleright$ \textit{invariant distributions and one-step operators}} \\
+$\mu_h$ & invariant distribution of the chain $(Y_k)_{k \Ge 0}$ of NC-SGLM, given by Lemma~\ref{lem: invariant} \\
+$\pi_h$ & numerical invariant distribution of NC-SGLM, defined in \eqref{eq: numerical invariant} \\
+$\widebar\mu_h$, $\widebar\pi_h$ & invariant distribution of the chain of \eqref{eq: lm} and numerical invariant distribution $\pi_h^{\mathrm{LM}}$ of LM, defined in Appendix~\ref{app: lm density} \\
+$\mathcal P_h$, $\widebar{\mathcal P}_h$ & one-step operators of NC-SGLM and of LM, defined in \eqref{eq: one step operators} \\
+$\widebar{\mathcal P}_h^*(y, y')$ & transition density of LM, given in \eqref{eq: lm density} \\
+$\norm{\cdot}_{\mathrm w}$ & weighted norm, defined in \eqref{eq: weighted norm} \\
+\midrule
+\multicolumn{2}{@{}l}{$\blacktriangleright$ \textit{numerical bias of LM}} \\
+$w_h$, $V_h$ & midpoint map and midpoint potential, defined in \eqref{eq: Vh} \\
+$\Lambda_h$ & factor of the transition density of LM, defined in \eqref{eq: lm density factor} \\
+$\Theta_h$ & midpoint correction potential, defined in \eqref{eq: second target correction} \\
+$\nu_h$ & midpoint distribution, defined in \eqref{eq: second target} \\
+$\tilde F^\star$ & minus the local weak error of one step of LM against the modified dynamics on $\tilde\phi_h$, defined in \eqref{eq: tilde F star} \\
+$F^\star$ & right side of \eqref{eq: difference defect} \\
+$\tilde\Phi_h^\star$, $\Phi_h^\star$ & solutions of the discrete Poisson equation \eqref{eq: lm discrete poisson} of LM, defined in \eqref{eq: Phi} and \eqref{eq: Phi0} \\
+\midrule
+\multicolumn{2}{@{}l}{$\blacktriangleright$ \textit{Gaussian noise}} \\
+$\hat\xi$, $\hat\Sigma$ & mean of the batch and matrix of the batch approximation \eqref{eq: gaussian batch}, defined in \eqref{eq: batch statistics} \\
+$\mathcal A$ & operator of the term of order $h^3/P$ in $\mathcal P_h G - \widebar{\mathcal P}_h G$, defined in \eqref{eq: operator A} \\
+\bottomrule
+\end{tabular}
+\caption{Key symbols used in the proofs.}
+\label{tab: symbols}
+\end{table}
+
+\subsection{Setting}
+\label{app: setting}
+
+The proofs of Lemmas~\ref{lem: invariant} and \ref{lem: local} control one step of NC-SGLM through moment bounds on the batch gradient, the batch approximation $\hat{\mathcal C}_P$ and the noise correction, uniform in the batch size $P$.
+
+The Gaussian vectors are the increments $\chi_k = h^{-1/2} (B_{(k+1)h} - B_{kh})$ of the Brownian motion $(B_t)_{t \Ge 0}$, independent of the batches $(\bm\xi_k)_{k \Ge 0}$, and the initial value $Y_0$ is independent of both. With the filtration
+\begin{equation}
+    \mathcal F_k := \sigma\bigl( Y_0 ,\ B_s ,\ \bm\xi_j : 0 \Le s \Le kh ,\ 0 \Le j \Le k-1 \bigr) , \qquad
+    \mathbb E_k[\,\cdot\,] := \mathbb E\bigl[\,\cdot\, \big| \mathcal F_k \bigr] ,
+    \label{eq: filtration}
+\end{equation}
+the state $Y_k$ is $\mathcal F_k$-measurable, and $\mathcal F_k$, $(B_{kh+s} - B_{kh})_{s \Ge 0}$ and $\bm\xi_k$ are independent.
+
+The moment bound in \eqref{eq: g bounds}, Jensen's inequality over the batch and $|\nabla U(x)| \Le M(1 + |x|)$ by \eqref{eq: U bounds} give, for $x \in \mathbb R^d$ and $1 \Le q \Le 24$,
+\begin{equation}
+    \mathbb E_{\bm\xi}\bigl[ |\hat g_P(x;\bm\xi)|^q \bigr] \Le M^q (1 + |x|)^q , \qquad
+    \mathbb E_{\bm\xi}\bigl[ |\hat g_P(x;\bm\xi) - \nabla U(x)|^q \bigr] \Le C (1 + |x|)^q .
+    \label{eq: batch moments}
+\end{equation}
+Since the variance of $g(x;\xi)$ is at most its moment of order $2$, \eqref{eq: g bounds} bounds the trace of the covariance matrix,
+\begin{equation}
+    \mathrm{Tr}\bigl[ \mathcal C(x) \bigr] = \mathbb E_\xi \bigl[ |g(x;\xi) - \nabla U(x)|^2 \bigr] \Le M^2 (1 + |x|)^2 , \qquad x \in \mathbb R^d ,
+    \label{eq: covariance trace}
+\end{equation}
+and the trace of \eqref{eq: batch covariance} gives, for $x \in \mathbb R^d$,
+\begin{equation}
+    \mathbb E_{\bm\xi}\bigl[ |\hat g_P(x;\bm\xi) - \nabla U(x)|^2 \bigr] \Le \frac{M^2 (1 + |x|)^2}{P} .
+    \label{eq: batch variance}
+\end{equation}
+The supremum of the norm of the Jacobian of the batch gradient over the unit ball around $x$,
+\begin{equation}
+    \bar\Lambda(x;\bm\xi) := \sup_{|x'-x| \Le 1} \norm{\nabla \hat g_P(x';\bm\xi)} ,
+    \label{eq: jacobian sup}
+\end{equation}
+satisfies, by Minkowski's inequality over the batch and \eqref{eq: g bounds},
+\begin{equation}
+    \mathbb E_{\bm\xi}\bigl[ \bar\Lambda(x;\bm\xi)^2 \bigr] \Le M^2 .
+    \label{eq: jacobian moment}
+\end{equation}
+By the definition of $\bar\Lambda$ for $|x - x'| \Le 1$ and by $|\nabla U(x) - \nabla U(x')| \Le M |x - x'|$ for $|x - x'| > 1$, the batch gradient satisfies
+\begin{equation}
+    |\hat g_P(x;\bm\xi) - \hat g_P(x';\bm\xi)| \Le \Bigl( \bar\Lambda(x';\bm\xi) + M + |\hat g_P(x;\bm\xi) - \nabla U(x)| + |\hat g_P(x';\bm\xi) - \nabla U(x')| \Bigr) |x - x'| , \quad x, x' \in \mathbb R^d .
+    \label{eq: batch lipschitz}
+\end{equation}
+
+For $|x - x'| \Le 1$, the bound on $\nabla g$ in \eqref{eq: g bounds} and $\norm{\nabla^2 U} \Le M$ give
+\begin{equation*}
+    \mathbb E_\xi \bigl[ |g(x;\xi) - \nabla U(x) - g(x';\xi) + \nabla U(x')|^2 \bigr] \Le 4M^2 |x - x'|^2 .
+\end{equation*}
+Since $\mathcal C(x)$ is positive semidefinite, this bound, \eqref{eq: covariance trace} and the Cauchy--Schwarz inequality give, for $A \in \mathbb R^{d \times d}$,
+\begin{equation}
+    |A : \mathcal C(x)| \Le M^2 (1 + |x|)^2\, \norm{A} , \quad
+    \norm{\mathcal C(x) - \mathcal C(x')} \Le 4M^2 (1 + |x| + |x'|)^2\, |x - x'| , \quad x, x' \in \mathbb R^d.
+    \label{eq: covariance growth}
+\end{equation}
+
+For a batch size $P \Ge 2$, the batch approximation $\hat{\mathcal C}_P(x;\bm\xi)$ in \eqref{eq: covariance approximation} is positive semidefinite, so that $\norm{\hat{\mathcal C}_P(x;\bm\xi)} \Le \mathrm{Tr}\bigl[ \hat{\mathcal C}_P(x;\bm\xi) \bigr]$, and $\sum_{p=1}^P |g(x;\xi^{(p)}) - \hat g_P(x;\bm\xi)|^2 \Le \sum_{p=1}^P |g(x;\xi^{(p)})|^2$. Hence
+\begin{equation*}
+    \norm{\hat{\mathcal C}_P(x;\bm\xi)} \Le \frac1{P(P-1)} \sum_{p=1}^P |g(x;\xi^{(p)})|^2 ,
+\end{equation*}
+and Jensen's inequality with the moment bound in \eqref{eq: g bounds} gives
+\begin{equation}
+    \mathbb E_{\bm\xi}\bigl[ \norm{\hat{\mathcal C}_P(x;\bm\xi)}^r \bigr] \Le \frac{M^{2r} (1 + |x|)^{2r}}{(P-1)^r} , \qquad \frac12 \Le r \Le 12 , \qquad x \in \mathbb R^d .
+    \label{eq: covariance approximation bound}
+\end{equation}
+Since the noise factor has the eigenvectors of $\hat{\mathcal C}_P(x;\bm\xi)$, whose eigenvalues lie in $[0, \norm{\hat{\mathcal C}_P(x;\bm\xi)}]$, the polynomial bound \eqref{eq: corrector conditions} gives the bounds on the noise factor
+\begin{equation}
+\begin{gathered}
+    \Bigl\| \mathcal S_h\bigl( \hat{\mathcal C}_P(x;\bm\xi) \bigr) - I_d \Bigr\| \Le \min\Bigl\{ 1, \frac h2\, \norm{\hat{\mathcal C}_P(x;\bm\xi)} \Bigr\} , \\
+    \Bigl\| \mathcal S_h\bigl( \hat{\mathcal C}_P(x;\bm\xi) \bigr) - I_d + \frac h4\, \hat{\mathcal C}_P(x;\bm\xi) \Bigr\| \Le \frac{h^2}{8}\, \norm{\hat{\mathcal C}_P(x;\bm\xi)}^2 .
+\end{gathered}
+    \label{eq: factor bounds}
+\end{equation}
+
+The step of \eqref{eq: nc sglm} from $Y_k$ to $Y_{k+1}$ splits as
+\begin{equation}
+    Y_{k+1} = Y_k + D_k + \zeta_k , \qquad
+    D_k := \sqrt{2h}\, \chi_k - h\, \hat g_P(Z_k;\bm\xi_k) , \qquad
+    \zeta_k := \sqrt{2h}\, \Bigl( \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_k;\bm\xi_k) \bigr) - I_d \Bigr) \chi_k ,
+    \label{eq: step split}
+\end{equation}
+where $D_k$ is the SGLM displacement, the displacement of one step of \eqref{eq: sglm} from $Y_k$, and $\zeta_k$ is the noise correction. With the full gradient in place of the batch gradient, $D_k$ becomes the LM step
+\begin{equation}
+    \widebar D_k := \sqrt{2h}\, \chi_k - h\, \nabla U(Z_k) , \qquad
+    D_k = \widebar D_k - h\, \bigl( \hat g_P(Z_k;\bm\xi_k) - \nabla U(Z_k) \bigr) .
+    \label{eq: lm step}
+\end{equation}
+By \eqref{eq: factor bounds}, the noise correction is bounded by
+\begin{equation}
+    |\zeta_k| \Le \sqrt{2h}\, |\chi_k| \min\Bigl\{ 1, \frac h2\, \norm{\hat{\mathcal C}_P(Y_k;\bm\xi_k)} \Bigr\} \Le \min\Bigl\{ h\, \norm{\hat{\mathcal C}_P(Y_k;\bm\xi_k)}^{\frac12} ,\ \frac h2 \sqrt{2h}\, \norm{\hat{\mathcal C}_P(Y_k;\bm\xi_k)} \Bigr\} |\chi_k| .
+    \label{eq: correction size}
+\end{equation}
+Since $\hat{\mathcal C}_P(Y_k;\bm\xi_k)$ is independent of $\chi_k$ given $\mathcal F_k$, \eqref{eq: correction size} and \eqref{eq: covariance approximation bound} bound the moments of $\zeta_k$. Given $\mathcal F_k$ and $\chi_k$, \eqref{eq: batch moments} at $Z_k = Y_k + \sqrt{h/2}\, \chi_k$ bounds the moments of $\hat g_P(Z_k;\bm\xi_k)$ and of $D_k$. Therefore, for $1 \Le q \Le 12$,
+\begin{equation}
+\begin{gathered}
+    \mathbb E_k |D_k|^q \Le C h^{\frac q2} + C h^q \bigl( 1 + |Y_k| \bigr)^q , \\
+    \mathbb E_k |\zeta_k|^q \Le C \min\Bigl\{ h^q \bigl( 1 + |Y_k| \bigr)^q ,\ h^{\frac{3q}2} \bigl( 1 + |Y_k| \bigr)^{2q} \Bigr\} .
+\end{gathered}
+    \label{eq: step size}
+\end{equation}
+
+\subsection{Modified discrete Poisson equation}
+\label{app: modified}
+
+The analysis runs on the chain $(Y_k)_{k \Ge 0}$, and the modified class absorbs the Gaussian shift $Z_k - Y_k = \sqrt{h/2}\, \chi_k$ of \eqref{eq: nc sglm} through a modified test function, potential, generator and discrete Poisson solution. The modified test function is the heat flow of $f$,
+\begin{equation}
+    \tilde f_h(y) := \mathbb E\Bigl[ f\Bigl( y + \sqrt{\frac h2}\, \chi \Bigr) \Bigr] , \qquad \chi \sim \mathcal N(0, I_d) ,
+    \label{eq: modified test function}
+\end{equation}
+so that, since $\chi_k$ is independent of $\mathcal F_k$,
+\begin{equation}
+    \mathbb E_k\bigl[ f(Z_k) \bigr] = \tilde f_h(Y_k) .
+    \label{eq: test function shift}
+\end{equation}
+The modified potential of \citep[Section~4.2]{ye2026sglm} is
+\begin{equation}
+    \tilde U_h(x) := U(x) + \frac h4 \bigl( |\nabla U(x)|^2 - \Delta U(x) \bigr)\, \theta\Bigl( \frac{h x}{\delta} \Bigr) , \qquad x \in \mathbb R^d ,
+    \label{eq: modified potential}
+\end{equation}
+with a smooth cutoff $\theta$, $0 \Le \theta \Le 1$, equal to $1$ on $\{|x| \Le 1\}$ and to $0$ on $\{|x| \Ge 2\}$, and the constant $\delta \in (0,1]$ of \citep[Lemma~3]{ye2026sglm}. The modified target and the generator of the modified dynamics, the overdamped Langevin dynamics \eqref{eq: overdamped langevin} with the potential $\tilde U_h$, are
+\begin{equation}
+    \tilde\pi_h(x) \propto e^{-\tilde U_h(x)} , \qquad \tilde{\mathcal L}_h := \Delta - \nabla \tilde U_h \cdot \nabla .
+    \label{eq: modified target}
+\end{equation}
+For each $k$, the solution $(\tilde Y_k(s))_{s \Ge 0}$ of the modified dynamics from $Y_k$, driven by $(B_{kh+s} - B_{kh})_{s \Ge 0}$, satisfies
+\begin{equation}
+    \D \tilde Y_k(s) = -\nabla \tilde U_h\bigl( \tilde Y_k(s) \bigr)\, \D s + \sqrt2\, \D B_{kh+s} , \qquad \tilde Y_k(0) = Y_k .
+    \label{eq: modified step}
+\end{equation}
+With $(e^{t\tilde{\mathcal L}_h} \psi)(y)$ the mean of $\psi$ at the time $t \Ge 0$ of the modified dynamics from $y$, every measurable $\psi$ of polynomial growth satisfies
+\begin{equation}
+    \mathbb E_k\bigl[ \psi(\tilde Y_k(h)) \bigr] = \bigl( e^{h \tilde{\mathcal L}_h} \psi \bigr)(Y_k) .
+    \label{eq: modified semigroup}
+\end{equation}
+The modified discrete Poisson solution $\tilde\phi_h$ and the modified discrete Poisson equation it solves are
+\begin{equation}
+    \tilde\phi_h := h \sum_{j=0}^\infty e^{jh \tilde{\mathcal L}_h} \bigl( \tilde f_h - \tilde\pi_h(\tilde f_h) \bigr) , \qquad
+    \tilde\phi_h - e^{h \tilde{\mathcal L}_h} \tilde\phi_h = h \bigl( \tilde f_h - \tilde\pi_h(\tilde f_h) \bigr) .
+    \label{eq: modified poisson}
+\end{equation}
+The modified class involves $U$ and $f$ only, not the stochastic gradient. Lemma~\ref{lem: regular} collects the bounds on the modified class and on the Poisson solution $\phi_0$ under Assumption~\ref{ass: f}.
+
+\begin{lemma}
+\label{lem: regular}
+Under Assumptions~\ref{ass: U} and \ref{ass: f}, there is $\lambda_0 > 0$, depending only on $m$, $M$, $R$ and $d$, with $\lambda_0 h_0 \Le 1$, such that for every $h \in (0,h_0]$, $s \Ge 0$ and $x \in \mathbb R^d$,
+\begin{equation}
+    \max_{1 \Le j \Le 4}\, \bigl\| \nabla^j (e^{s\tilde{\mathcal L}_h} \tilde f_h)(x) \bigr\| \Le C L e^{-\lambda_0 s} ,
+    \label{eq: modified decay}
+\end{equation}
+and
+\begin{equation}
+    \bigl| (e^{s\tilde{\mathcal L}_h} \tilde f_h)(x) - \tilde\pi_h(\tilde f_h) \bigr| + \bigl| (e^{s\mathcal L} f)(x) - \pi(f) \bigr| \Le C L (1 + |x|)\, e^{-\lambda_0 s} .
+    \label{eq: modified convergence}
+\end{equation}
+The series in \eqref{eq: modified poisson} converges, $\tilde\phi_h \in C^4(\mathbb R^d)$, and the modified bias $\tilde\pi_h(\tilde f_h) - \pi(f)$ and $\tilde\phi_h$ satisfy
+\begin{equation}
+    \bigl| \tilde\pi_h(\tilde f_h) - \pi(f) \bigr| \Le C L h^2 , \qquad
+    \max_{1 \Le j \Le 4}\, \norm{\nabla^j \tilde\phi_h}_\infty \Le C L .
+    \label{eq: modified class bounds}
+\end{equation}
+Moreover, the solution $\phi_0$ in \eqref{eq: poisson solution} of the Poisson equation \eqref{eq: poisson} satisfies $\phi_0 \in C^4(\mathbb R^d)$ and
+\begin{equation}
+    \max_{1 \Le j \Le 4}\, \norm{\nabla^j \phi_0}_\infty \Le C L .
+    \label{eq: phi0 bounds}
+\end{equation}
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem: regular}]
+Let $\lambda_0$ be the smallest of $1$ and the rates of \citep[Lemma~18 and Theorem~1]{ye2026sglm}, so that $\lambda_0 h_0 \Le 1$. Since $\nabla^j \tilde f_h(y) = \mathbb E\bigl[ \nabla^j f\bigl( y + \sqrt{h/2}\, \chi \bigr) \bigr]$ by \eqref{eq: modified test function}, $\tilde f_h$ satisfies Assumption~\ref{ass: f} with the same $L$, and the bound (A.22) of \citep[Lemma~18]{ye2026sglm} for $e^{s\tilde{\mathcal L}_h}$, applied to $\tilde f_h$, gives \eqref{eq: modified decay}. Since $\tilde\pi_h$ is invariant under $e^{s\tilde{\mathcal L}_h}$, \eqref{eq: modified decay} with $j = 1$ and the moment bound $\tilde\pi_h(1 + |x|) \Le C$ in (B.19) of \citep{ye2026sglm} give
+\begin{equation*}
+    \bigl| (e^{s\tilde{\mathcal L}_h} \tilde f_h)(x) - \tilde\pi_h(\tilde f_h) \bigr| \Le \int_{\mathbb R^d} \bigl| (e^{s\tilde{\mathcal L}_h} \tilde f_h)(x) - (e^{s\tilde{\mathcal L}_h} \tilde f_h)(y) \bigr|\, \tilde\pi_h(\D y) \Le C L (1 + |x|)\, e^{-\lambda_0 s} ,
+\end{equation*}
+and the bound on $(e^{s\mathcal L} f)(x) - \pi(f)$ in \eqref{eq: modified convergence} is (3.8) of \citep[Theorem~1]{ye2026sglm}.
+
+By \eqref{eq: modified convergence}, the series in \eqref{eq: modified poisson} converges and solves the modified discrete Poisson equation, and \citep[Corollary~1]{ye2026sglm} gives $\tilde\phi_h \in C^4(\mathbb R^d)$. Differentiating the series term by term, \eqref{eq: modified decay} at the times $s = ih$ and $\lambda_0 h \Le 1$ give, for $j = 1, \dots, 4$,
+\begin{equation*}
+    \norm{\nabla^j \tilde\phi_h}_\infty \Le C L\, h \sum_{i=0}^\infty e^{-\lambda_0 i h} \Le C L .
+\end{equation*}
+The bound on the modified bias in \eqref{eq: modified class bounds} is \citep[Lemma~4]{ye2026sglm}. Finally, the bound (A.22) of \citep[Lemma~18]{ye2026sglm} for $e^{t\mathcal L}$, integrated over $t \Ge 0$ in \eqref{eq: poisson solution}, gives $\phi_0 \in C^4(\mathbb R^d)$ and \eqref{eq: phi0 bounds}.
+\end{proof}
+
+\subsection{Moments and invariant distribution}
+\label{app: invariant}
+
+The proofs of the theorems use moments of the chain that are uniform in time. Lemma~\ref{lem: invariant} bounds these moments by a Lyapunov estimate on the step $Y_{k+1} - Y_k = D_k + \zeta_k$, and gives the invariant distribution $\mu_h$ in Theorem~\ref{thm: bias} by Harris's ergodic theorem \citep[Theorem~1.2]{hairer2008yet}.
+
+\begin{lemma}
+\label{lem: invariant}
+Under Assumptions~\ref{ass: U} and \ref{ass: g}, for every $h \in (0,h_0]$ and $P \Ge 2$, the chain $(Y_k)_{k \Ge 0}$ of \eqref{eq: nc sglm} satisfies, with $\mathbb E_k$ of \eqref{eq: filtration}, for $n = 1, \dots, 6$ and every $k \Ge 0$,
+\begin{equation}
+    \mathbb E_k |Y_{k+1}|^{2n} \Le \Bigl( 1 - \frac{nm}{16}\, h \Bigr) |Y_k|^{2n} + C h ,
+    \label{eq: lyapunov}
+\end{equation}
+and has a unique invariant distribution $\mu_h$, with $\mu_h(|y|^{12}) \Le C$.
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem: invariant}]
+First, we verify the Lyapunov estimate \eqref{eq: lyapunov} from the conditional mean and the conditional moments of the step $Y_{k+1} - Y_k = D_k + \zeta_k$ of \eqref{eq: step split}. Since the noise factor $\mathcal S_h\bigl( \hat{\mathcal C}_P(Y_k;\bm\xi_k) \bigr)$ is independent of $\chi_k$ given $\mathcal F_k$, $\mathbb E_k[\zeta_k] = 0$. Since $\chi_k$ has mean $0$ given $\mathcal F_k$ and, by the unbiasedness condition, $\hat g_P(Z_k;\bm\xi_k)$ has mean $\nabla U(Z_k)$ given $\mathcal F_k$ and $\chi_k$,
+\begin{equation*}
+    \mathbb E_k[Y_{k+1} - Y_k] = \mathbb E_k[D_k] = -h\, \mathbb E_k[\nabla U(Z_k)] .
+\end{equation*}
+The bound $x \cdot \nabla U(x) \Ge \frac m4 |x|^2 - C$ of \citep[Lemma~11]{ye2026sglm} at $x = Z_k$, the bound $|\nabla U(Z_k)| \Le M(1 + |Z_k|)$, $\mathbb E_k |Z_k|^2 = |Y_k|^2 + \frac{dh}{2}$ and Young's inequality give
+\begin{equation*}
+    Y_k \cdot \mathbb E_k[\nabla U(Z_k)] \Ge \frac m8 |Y_k|^2 - C .
+\end{equation*}
+By \eqref{eq: step size}, the conditional moments of the step satisfy
+\begin{equation*}
+    \mathbb E_k |Y_{k+1} - Y_k|^q \Le C h^{\frac q2} + C h^q \bigl( 1 + |Y_k| \bigr)^q , \qquad 1 \Le q \Le 12 .
+\end{equation*}
+For $n = 1, \dots, 6$, Taylor's formula for $y \mapsto |y|^{2n}$ about $Y_k$ gives
+\begin{equation*}
+    |Y_{k+1}|^{2n} \Le |Y_k|^{2n} + 2n\, |Y_k|^{2n-2}\, Y_k \cdot (Y_{k+1} - Y_k) + C \bigl( |Y_k|^{2n-2}\, |Y_{k+1} - Y_k|^2 + |Y_{k+1} - Y_k|^{2n} \bigr) .
+\end{equation*}
+Taking $\mathbb E_k$ with the conditional mean, the lower bound on $Y_k \cdot \mathbb E_k[\nabla U(Z_k)]$ and the conditional moments of orders $2$ and $2n$ of the step gives
+\begin{equation*}
+    \mathbb E_k |Y_{k+1}|^{2n} \Le \Bigl( 1 - \frac{nm}{4}\, h \Bigr) |Y_k|^{2n} + C h\, |Y_k|^{2n-2} + C h^2 \bigl( 1 + |Y_k| \bigr)^{2n} + C h^n ,
+\end{equation*}
+and Young's inequality with $h \Le h_0$ gives \eqref{eq: lyapunov}.
+
+Next, we verify the minorization required by Harris's ergodic theorem. With the constant $C$ of \eqref{eq: lyapunov} for $n = 1$, the level $R_W := 64C/m$ depends only on $m$, $M$, $R$ and $d$ and satisfies the condition $R_W > 2Ch/(\frac m{16} h)$ of the theorem on the level set. The minorization states that, for every $y$ in the level set $\{|y|^2 \Le R_W\}$, the law of $Y_1$ from $Y_0 = y$ is at least a constant times a fixed probability measure. Fix $y$ with $|y|^2 \Le R_W$. From $Y_0 = y$, since $\sqrt{2h}\, \chi_0 = 2v - y$ at $v = \frac y2 + \sqrt{h/2}\, \chi_0$, the step \eqref{eq: nc sglm} reads
+\begin{equation}
+    Y_1 = \mathcal T_{\bm\xi_0}\Bigl( \frac y2 + \sqrt{\frac h2}\, \chi_0 \Bigr) , \quad \mathcal T_{\bm\xi}(v) := 2 v + \Bigl( \mathcal S_h\bigl( \hat{\mathcal C}_P(y;\bm\xi) \bigr) - I_d \Bigr) (2v - y) - h\, \hat g_P\Bigl( \frac y2 + v;\bm\xi \Bigr) , \quad v \in \mathbb R^d ,
+    \label{eq: nc map}
+\end{equation}
+where $\mathcal S_h\bigl( \hat{\mathcal C}_P(y;\bm\xi) \bigr)$ does not depend on $v$. The minorization holds if, for $\bm\xi_0$ in an event of probability at least $\frac12$, $\mathcal T_{\bm\xi_0}$ is Lipschitz with constant $3$ on the closed unit ball $\mathbb B$ and $\mathbb B \subset \mathcal T_{\bm\xi_0}(\mathbb B)$. Let $h_0$ also satisfy
+\begin{equation}
+    72 M h_0 \bigl( 1 + R_W^{\frac12} \bigr) \Le 1 , \qquad 16 h_0 M^2 \bigl( 1 + R_W^{\frac12} \bigr)^2 \bigl( 2 + R_W^{\frac12} \bigr) \Le 1 .
+    \label{eq: h0 minorization}
+\end{equation}
+With $\bar\Lambda$ of \eqref{eq: jacobian sup}, we define the event
+\begin{equation*}
+    \Omega_0 := \biggl\{
+    \bar\Lambda\Bigl( \frac y2;\bm\xi_0 \Bigr) \Le 4M , \quad
+    \Bigl| \hat g_P\Bigl( \frac y2;\bm\xi_0 \Bigr) - \nabla U\Bigl( \frac y2 \Bigr) \Bigr| \Le 4M \bigl( 1 + R_W^{\frac12} \bigr) , \quad
+    \norm{\hat{\mathcal C}_P(y;\bm\xi_0)} \Le \frac{4M^2 (1 + R_W^{\frac12})^2}{P-1} \biggr\} .
+\end{equation*}
+Since $|y| \Le R_W^{1/2}$, the bounds \eqref{eq: jacobian moment}, \eqref{eq: batch variance} at $x = \frac y2$ and \eqref{eq: covariance approximation bound} with $r = 1$ give
+\begin{equation*}
+\begin{aligned}
+    \mathbb P(\Omega_0^c)
+    & \Le \frac{\mathbb E_{\bm\xi_0}\bigl[ \bar\Lambda(\frac y2;\bm\xi_0)^2 \bigr]}{16M^2}
+    + \frac{\mathbb E_{\bm\xi_0}\bigl[ |\hat g_P(\frac y2;\bm\xi_0) - \nabla U(\frac y2)|^2 \bigr]}{16M^2 (1 + R_W^{\frac12})^2}
+    + \frac{(P-1)\, \mathbb E_{\bm\xi_0}\bigl[ \norm{\hat{\mathcal C}_P(y;\bm\xi_0)} \bigr]}{4M^2 (1 + R_W^{\frac12})^2} \\
+    & \Le \frac1{16} + \frac1{16P} + \frac14 < \frac12 .
+\end{aligned}
+\end{equation*}
+On $\Omega_0$, for $v, v' \in \mathbb B$, the definition of $\bar\Lambda$, $|\nabla U(\frac y2)| \Le M(1 + R_W^{1/2})$, \eqref{eq: factor bounds} and \eqref{eq: h0 minorization} give
+\begin{equation*}
+\begin{gathered}
+    h \Bigl| \hat g_P\Bigl( \frac y2 + v;\bm\xi_0 \Bigr) - \hat g_P\Bigl( \frac y2 + v';\bm\xi_0 \Bigr) \Bigr| \Le 4M h\, |v - v'| \Le \frac18\, |v - v'| , \\
+    h \Bigl| \hat g_P\Bigl( \frac y2 + v;\bm\xi_0 \Bigr) \Bigr| \Le 9Mh \bigl( 1 + R_W^{\frac12} \bigr) \Le \frac18 , \\
+    \Bigl\| \mathcal S_h\bigl( \hat{\mathcal C}_P(y;\bm\xi_0) \bigr) - I_d \Bigr\|\, |2v - y| \Le 2 h M^2 \bigl( 1 + R_W^{\frac12} \bigr)^2 \bigl( 2 + R_W^{\frac12} \bigr) \Le \frac18 , \\
+    \Bigl\| \mathcal S_h\bigl( \hat{\mathcal C}_P(y;\bm\xi_0) \bigr) - I_d \Bigr\| \Le 2 h M^2 \bigl( 1 + R_W^{\frac12} \bigr)^2 \Le \frac1{16} .
+\end{gathered}
+\end{equation*}
+Hence $\mathcal T_{\bm\xi_0}$ is Lipschitz with constant $2 + \frac18 + \frac18 \Le 3$ on $\mathbb B$, and for $w \in \mathbb B$ the map
+\begin{equation*}
+    v \mapsto \frac12 \Bigl( w - \Bigl( \mathcal S_h\bigl( \hat{\mathcal C}_P(y;\bm\xi_0) \bigr) - I_d \Bigr) (2v - y) + h\, \hat g_P\Bigl( \frac y2 + v;\bm\xi_0 \Bigr) \Bigr)
+\end{equation*}
+sends $\mathbb B$ into the ball of radius $\frac12 (1 + \frac18 + \frac18) = \frac58$ and is Lipschitz with constant $\frac12 (\frac18 + \frac18) = \frac18$ on $\mathbb B$; its fixed point $v \in \mathbb B$ solves $\mathcal T_{\bm\xi_0}(v) = w$, so $\mathbb B \subset \mathcal T_{\bm\xi_0}(\mathbb B)$. For a Borel set $\Gamma \subset \mathbb R^d$, the inclusion $\Gamma \cap \mathbb B \subset \mathcal T_{\bm\xi_0}(\mathcal T_{\bm\xi_0}^{-1}(\Gamma) \cap \mathbb B)$ and the Lipschitz bound give, on $\Omega_0$, with $\mathrm{Leb}$ the Lebesgue measure,
+\begin{equation*}
+    \mathrm{Leb}(\Gamma \cap \mathbb B) \Le 3^d\, \mathrm{Leb}\bigl( \mathcal T_{\bm\xi_0}^{-1}(\Gamma) \cap \mathbb B \bigr) .
+\end{equation*}
+Since $\frac y2 + \sqrt{h/2}\, \chi_0 \sim \mathcal N(\frac y2, \frac h2 I_d)$ is independent of $\bm\xi_0$ and its density on $\mathbb B$ is at least a constant $\beta_h > 0$ depending only on $h$, $d$ and $R_W$, \eqref{eq: nc map} gives, for $Y_0 = y$,
+\begin{equation*}
+    \mathbb P\bigl( Y_1 \in \Gamma \bigr) \Ge \mathbb P(\Omega_0)\, \frac{\beta_h}{3^d}\, \mathrm{Leb}(\Gamma \cap \mathbb B) \Ge \frac{\beta_h}{2 \cdot 3^d}\, \mathrm{Leb}(\Gamma \cap \mathbb B) ,
+\end{equation*}
+the minorization with the uniform distribution on $\mathbb B$.
+
+Finally, Harris's ergodic theorem gives the unique invariant distribution $\mu_h$, and the law of $Y_k$ from $Y_0 = 0$ converges to $\mu_h$ in total variation. Since $\mathbb E|Y_k|^{12} \Le C$ by \eqref{eq: lyapunov} for $n = 6$, Fatou's lemma gives $\mu_h(|y|^{12}) \Le \liminf_{k \to \infty} \mathbb E|Y_k|^{12} \Le C$.
+\end{proof}
+
+\subsection{Local weak error}
+\label{app: local}
+
+The batch noise $\hat g_P(Z_k;\bm\xi_k) - \nabla U(Z_k)$ in $D_k$ of \eqref{eq: step split} contributes to the local weak error a term of order $h^2$ linear in $\mathcal C/P$, the noise correction cancels this term up to $\mathcal C(Z_k) - \mathcal C(Y_k)$, and Lemma~\ref{lem: local} bounds the remaining local weak error by $C h^3$. For a tensor $T$ of order $j$ and vectors $v_1, \dots, v_i$ with $i \Le j$, $T[v_1, \dots, v_i]$ is the tensor of order $j - i$ obtained by contracting $T$ with $v_1, \dots, v_i$.
+
+\begin{lemma}
+\label{lem: local}
+Under Assumptions~\ref{ass: U} and \ref{ass: g}, let $h \in (0,h_0]$ and $P \Ge 2$, and let $G \in C^4(\mathbb R^d)$ have bounded derivatives of orders $1$ to $4$. Then the chain $(Y_k)_{k \Ge 0}$ of \eqref{eq: nc sglm} and $\tilde Y_k$ of \eqref{eq: modified step} satisfy, with $\mathbb E_k$ of \eqref{eq: filtration}, for every $k \Ge 0$,
+\begin{equation}
+    \Bigl| \mathbb E_k\bigl[ G(Y_{k+1}) - G(\tilde Y_k(h)) \bigr] \Bigr| \Le C h^3 \sum_{j=1}^4 \norm{\nabla^j G}_\infty \bigl( 1 + |Y_k| \bigr)^6 .
+    \label{eq: local}
+\end{equation}
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem: local}]
+By \eqref{eq: step split}, the step reads $Y_{k+1} = Y_k + D_k + \zeta_k$, so that
+\begin{equation}
+    \mathbb E_k\bigl[ G(Y_{k+1}) - G(\tilde Y_k(h)) \bigr]
+    = \mathbb E_k\bigl[ G(Y_k + D_k) - G(\tilde Y_k(h)) \bigr] + \mathbb E_k\bigl[ G(Y_k + D_k + \zeta_k) - G(Y_k + D_k) \bigr] ,
+    \label{eq: local split}
+\end{equation}
+where the two terms are the effects of the SGLM displacement $D_k$ and of the noise correction $\zeta_k$, respectively.
+
+We show that the step of \eqref{eq: sglm} satisfies
+\begin{equation}
+    \Bigl| \mathbb E_k\bigl[ G(Y_k + D_k) - G(\tilde Y_k(h)) \bigr] - \frac{h^2}{2P}\, \nabla^2 G(Y_k) : \mathbb E_k\bigl[ \mathcal C(Z_k) \bigr] \Bigr| \Le C h^3 \sum_{j=1}^4 \norm{\nabla^j G}_\infty \bigl( 1 + |Y_k| \bigr)^6 ,
+    \label{eq: sglm step}
+\end{equation}
+that the contribution of the noise correction satisfies
+\begin{equation}
+    \Bigl| \mathbb E_k\bigl[ G(Y_k + D_k + \zeta_k) - G(Y_k + D_k) \bigr] + \frac{h^2}{2P}\, \nabla^2 G(Y_k) : \mathcal C(Y_k) \Bigr| \Le C h^3 \sum_{j=2}^4 \norm{\nabla^j G}_\infty \bigl( 1 + |Y_k| \bigr)^5 ,
+    \label{eq: correction expansion}
+\end{equation}
+and that the sum of the terms of order $h^2$ in \eqref{eq: sglm step} and \eqref{eq: correction expansion} satisfies
+\begin{equation}
+    \frac{h^2}{2P}\, \Bigl| \nabla^2 G(Y_k) : \bigl( \mathbb E_k[\mathcal C(Z_k)] - \mathcal C(Y_k) \bigr) \Bigr| \Le C h^3 \norm{\nabla^2 G}_\infty \bigl( 1 + |Y_k| \bigr)^2 .
+    \label{eq: covariance shift}
+\end{equation}
+Inserting \eqref{eq: sglm step}--\eqref{eq: covariance shift} into \eqref{eq: local split} gives \eqref{eq: local}.
+
+For \eqref{eq: sglm step}, we compare the state $Y_k + D_k$ with the state $Y_k + \widebar D_k$ after the LM step of \eqref{eq: lm step}. The full gradient satisfies \citep[Assumption~2]{ye2026sglm} with the variance bound $0$, and \citep[Lemma~8]{ye2026sglm} for one step of LM from $Y_k$, in which the covariance of the gradient noise vanishes, gives
+\begin{equation}
+    \Bigl| \mathbb E_k\bigl[ G(Y_k + \widebar D_k) - G(\tilde Y_k(h)) \bigr] \Bigr| \Le C h^3 \sum_{j=1}^4 \norm{\nabla^j G}_\infty \bigl( 1 + |Y_k| \bigr)^6 .
+    \label{eq: lm step local}
+\end{equation}
+By \eqref{eq: lm step}, $D_k - \widebar D_k$ is $-h$ times the batch noise $\hat g_P(Z_k;\bm\xi_k) - \nabla U(Z_k)$. Given $\mathcal F_k$ and $\chi_k$, which determine $Z_k$ and $\widebar D_k$ and are independent of $\bm\xi_k$, the batch noise has mean $0$ and covariance $\mathcal C(Z_k)/P$ by \eqref{eq: batch covariance}, and a moment of order $3$ at most $C (1 + |Z_k|)^3$ by \eqref{eq: batch moments}. Taylor's formula for $G$ about $Y_k + \widebar D_k$ to the order $2$ gives
+\begin{equation}
+    \Bigl| \mathbb E_k\bigl[ G(Y_k + D_k) - G(Y_k + \widebar D_k) \bigr] - \frac{h^2}{2P}\, \mathbb E_k\bigl[ \nabla^2 G(Y_k + \widebar D_k) : \mathcal C(Z_k) \bigr] \Bigr| \Le C h^3 \norm{\nabla^3 G}_\infty \bigl( 1 + |Y_k| \bigr)^3 .
+    \label{eq: batch noise expansion}
+\end{equation}
+In \eqref{eq: batch noise expansion}, Taylor's formula for $\nabla^2 G$ about $Y_k$ to the order $1$ gives
+\begin{equation*}
+    \bigl\| \nabla^2 G(Y_k + \widebar D_k) - \nabla^2 G(Y_k) - \nabla^3 G(Y_k)[\widebar D_k] \bigr\| \Le \frac12\, \norm{\nabla^4 G}_\infty\, |\widebar D_k|^2 .
+\end{equation*}
+Since $\chi_k$ has mean $0$ given $\mathcal F_k$, the part $\sqrt{2h}\, \chi_k$ of $\widebar D_k$ satisfies $\mathbb E_k\bigl[ \nabla^3 G(Y_k)[\chi_k] : \mathcal C(Z_k) \bigr] = \mathbb E_k\bigl[ \nabla^3 G(Y_k)[\chi_k] : \bigl( \mathcal C(Z_k) - \mathcal C(Y_k) \bigr) \bigr]$. Hence \eqref{eq: covariance growth}, $Z_k - Y_k = \sqrt{h/2}\, \chi_k$ and $|\nabla U(Z_k)| \Le M (1 + |Z_k|)$ give
+\begin{equation}
+    \Bigl| \mathbb E_k\bigl[ \nabla^2 G(Y_k + \widebar D_k) : \mathcal C(Z_k) \bigr] - \nabla^2 G(Y_k) : \mathbb E_k\bigl[ \mathcal C(Z_k) \bigr] \Bigr| \Le C h \bigl( \norm{\nabla^3 G}_\infty + \norm{\nabla^4 G}_\infty \bigr) \bigl( 1 + |Y_k| \bigr)^4 .
+    \label{eq: hessian shift}
+\end{equation}
+Adding \eqref{eq: lm step local} and \eqref{eq: batch noise expansion} and inserting \eqref{eq: hessian shift} gives \eqref{eq: sglm step}.
+
+For \eqref{eq: correction expansion}, Taylor's formula for $G$ about $Y_k + D_k$ and for $\nabla G$ about $Y_k$ gives
+\begin{equation}
+\begin{gathered}
+    G(Y_k + D_k + \zeta_k) - G(Y_k + D_k) = \nabla G(Y_k + D_k) \cdot \zeta_k + \varrho_2^{\zeta_k} , \\
+    \nabla G(Y_k + D_k) = \nabla G(Y_k) + \nabla^2 G(Y_k)[D_k] + \frac12\, \nabla^3 G(Y_k)[D_k, D_k] + \varrho_3^{D_k} ,
+\end{gathered}
+    \label{eq: correction taylor}
+\end{equation}
+with $|\varrho_2^{\zeta_k}| \Le \frac12 \norm{\nabla^2 G}_\infty |\zeta_k|^2$ and $|\varrho_3^{D_k}| \Le \frac16 \norm{\nabla^4 G}_\infty |D_k|^3$. Inserting the expansion of $\nabla G(Y_k + D_k)$ into the first identity of \eqref{eq: correction taylor} gives
+\begin{equation}
+    G(Y_k + D_k + \zeta_k) - G(Y_k + D_k) = \nabla G(Y_k) \cdot \zeta_k + \nabla^2 G(Y_k)[D_k, \zeta_k] + \frac12\, \nabla^3 G(Y_k)[D_k, D_k, \zeta_k] + \varrho_3^{D_k} \cdot \zeta_k + \varrho_2^{\zeta_k} .
+    \label{eq: correction terms}
+\end{equation}
+
+The moments \eqref{eq: step size} of $\zeta_k$, with the bound $C h^3 (1 + |Y_k|)^4$ for $q = 2$, and of $D_k$, with $q = 6$, and the Cauchy--Schwarz inequality give
+\begin{equation}
+    \mathbb E_k |\varrho_2^{\zeta_k}| + \mathbb E_k \bigl| \varrho_3^{D_k} \cdot \zeta_k \bigr| \Le C h^3 \bigl( \norm{\nabla^2 G}_\infty + \norm{\nabla^4 G}_\infty \bigr) \bigl( 1 + |Y_k| \bigr)^5 .
+    \label{eq: correction remainders}
+\end{equation}
+The noise correction $\zeta_k$ is linear in $\chi_k$, and its coefficient $\sqrt{2h}\, \bigl( \mathcal S_h( \hat{\mathcal C}_P(Y_k;\bm\xi_k) ) - I_d \bigr)$ and $\hat g_P(Y_k;\bm\xi_k)$ are independent of $\chi_k$ given $\mathcal F_k$. Hence
+\begin{equation}
+    \mathbb E_k\bigl[ \nabla G(Y_k) \cdot \zeta_k \bigr] = 0 , \qquad \mathbb E_k\bigl[ \nabla^2 G(Y_k)[\hat g_P(Y_k;\bm\xi_k), \zeta_k] \bigr] = 0 .
+    \label{eq: correction mean zero}
+\end{equation}
+
+In the term $\nabla^2 G(Y_k)[D_k, \zeta_k]$ of \eqref{eq: correction terms}, \eqref{eq: step split} gives
+\begin{equation}
+    D_k = \sqrt{2h}\, \chi_k - h\, \hat g_P(Y_k;\bm\xi_k) - h\, \bigl( \hat g_P(Z_k;\bm\xi_k) - \hat g_P(Y_k;\bm\xi_k) \bigr) .
+    \label{eq: displacement split}
+\end{equation}
+The part $\sqrt{2h}\, \chi_k$ of \eqref{eq: displacement split} gives, by $\mathbb E[\chi_k^{\otimes 2}] = I_d$,
+\begin{equation}
+    \sqrt{2h}\, \mathbb E_k\bigl[ \nabla^2 G(Y_k)[\chi_k, \zeta_k] \bigr] = 2h\, \nabla^2 G(Y_k) : \mathbb E_k\Bigl[ \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_k;\bm\xi_k) \bigr) - I_d \Bigr] ,
+    \label{eq: correction chi part}
+\end{equation}
+and \eqref{eq: factor bounds}, the mean in \eqref{eq: covariance approximation} and \eqref{eq: covariance approximation bound} with $r = 2$ give
+\begin{equation}
+    \biggl| 2h\, \nabla^2 G(Y_k) : \mathbb E_k\Bigl[ \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_k;\bm\xi_k) \bigr) - I_d \Bigr] + \frac{h^2}{2P}\, \nabla^2 G(Y_k) : \mathcal C(Y_k) \biggr| \Le C h^3 \norm{\nabla^2 G}_\infty \bigl( 1 + |Y_k| \bigr)^4 ,
+    \label{eq: correction second order}
+\end{equation}
+which gives the term of order $h^2$ in \eqref{eq: correction expansion}. The part $-h\, \hat g_P(Y_k;\bm\xi_k)$ gives a term of mean $0$ by \eqref{eq: correction mean zero}. For the part $-h\, (\hat g_P(Z_k;\bm\xi_k) - \hat g_P(Y_k;\bm\xi_k))$, \eqref{eq: batch lipschitz} with $Z_k - Y_k = \sqrt{h/2}\, \chi_k$, \eqref{eq: correction size} and H\"older's inequality with \eqref{eq: jacobian moment}, \eqref{eq: batch moments} and \eqref{eq: covariance approximation bound} give
+\begin{equation}
+\begin{aligned}
+    & h \Bigl| \mathbb E_k\bigl[ \nabla^2 G(Y_k)\bigl[ \hat g_P(Z_k;\bm\xi_k) - \hat g_P(Y_k;\bm\xi_k), \zeta_k \bigr] \bigr] \Bigr| \\
+    & \Le \frac{h^3}{2}\, \norm{\nabla^2 G}_\infty\, \mathbb E_k\Bigl[ \bigl( \bar\Lambda(Y_k;\bm\xi_k) + M + |\hat g_P(Z_k;\bm\xi_k) - \nabla U(Z_k)| + |\hat g_P(Y_k;\bm\xi_k) - \nabla U(Y_k)| \bigr) \\
+    & \quad \times \norm{\hat{\mathcal C}_P(Y_k;\bm\xi_k)}\, |\chi_k|^2 \Bigr] \Le C h^3 \norm{\nabla^2 G}_\infty \bigl( 1 + |Y_k| \bigr)^3 .
+\end{aligned}
+    \label{eq: correction lipschitz part}
+\end{equation}
+
+In the term $\frac12 \nabla^3 G(Y_k)[D_k, D_k, \zeta_k]$ of \eqref{eq: correction terms}, the part with $\sqrt{2h}\, \chi_k$ in both factors $D_k$ is a cubic form in $\chi_k$ with coefficients independent of $\chi_k$ given $\mathcal F_k$, whose conditional expectation vanishes. The other parts contain the factor $h\, \hat g_P(Z_k;\bm\xi_k)$, whose moments given $\mathcal F_k$ and $\chi_k$ are bounded by \eqref{eq: batch moments} at $x = Z_k$, and H\"older's inequality with the bound $\mathbb E_k |\zeta_k|^3 \Le C h^{\frac92} (1 + |Y_k|)^6$ of \eqref{eq: step size} gives
+\begin{equation}
+    \frac12\, \Bigl| \mathbb E_k\bigl[ \nabla^3 G(Y_k)[D_k, D_k, \zeta_k] \bigr] \Bigr| \Le C h^3 \norm{\nabla^3 G}_\infty \bigl( 1 + |Y_k| \bigr)^4 .
+    \label{eq: correction cubic}
+\end{equation}
+Inserting \eqref{eq: correction remainders}--\eqref{eq: correction cubic} into \eqref{eq: correction terms} gives \eqref{eq: correction expansion}.
+
+For \eqref{eq: covariance shift}, $Z_k - Y_k = \sqrt{h/2}\, \chi_k$ with $\chi_k$ independent of $\mathcal F_k$, so $\mathbb E_k[\mathcal C(Z_k)] = (e^{\frac h4 \Delta} \mathcal C)(Y_k)$, with the heat semigroup $e^{t\Delta}$ acting entrywise. By \eqref{eq: covariance growth}, $e^{t\Delta} \mathcal C \to \mathcal C$ as $t \to 0$, and by \eqref{eq: covariance laplacian}, $\partial_t\, e^{t\Delta} \mathcal C = e^{t\Delta} \Delta \mathcal C$ for $t > 0$, so that, with $\chi \sim \mathcal N(0, I_d)$ and $h \Le 1$,
+\begin{equation}
+    \bigl\| \mathbb E_k[\mathcal C(Z_k)] - \mathcal C(Y_k) \bigr\| \Le \int_0^{h/4} \bigl\| (e^{t\Delta} \Delta \mathcal C)(Y_k) \bigr\| \,\D t \Le M \int_0^{h/4} \mathbb E\bigl( 1 + |Y_k| + \sqrt{2t}\, |\chi| \bigr)^2 \,\D t \Le C h \bigl( 1 + |Y_k| \bigr)^2 ,
+    \label{eq: covariance shift bound}
+\end{equation}
+which gives \eqref{eq: covariance shift}.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm: mse}: MSE estimate}
+\label{app: mse}
+
+The proof follows the proof of the MSE bound of SGLM in \citep[Theorem~3]{ye2026sglm}, with Lemmas~\ref{lem: regular}, \ref{lem: invariant} and \ref{lem: local} in place of their counterparts for SGLM.
+
+By \eqref{eq: test function shift}, the differences $f(Z_k) - \tilde f_h(Y_k)$ are martingale differences, and, since $f$ is $L$-Lipschitz,
+\begin{equation*}
+    \mathbb E_k\bigl[ \bigl( f(Z_k) - \tilde f_h(Y_k) \bigr)^2 \bigr] \Le \mathbb E_k\bigl[ \bigl( f(Z_k) - f(Y_k) \bigr)^2 \bigr] \Le L^2\, \mathbb E_k |Z_k - Y_k|^2 = \frac{dh}{2}\, L^2 .
+\end{equation*}
+With $f(Z_k) = \tilde f_h(Y_k) + (f(Z_k) - \tilde f_h(Y_k))$ in \eqref{eq: mse}, the Cauchy--Schwarz inequality, the orthogonality of these martingale differences and the bound on the modified bias in \eqref{eq: modified class bounds} give, with the time average error $\frac1N \sum_{k=0}^{N-1} (\tilde f_h(Y_k) - \tilde\pi_h(\tilde f_h))$,
+\begin{equation}
+    \mathrm{MSE}(N, h) \Le 3\, \mathbb E \Biggl[ \biggl| \frac1N \sum_{k=0}^{N-1} \bigl( \tilde f_h(Y_k) - \tilde\pi_h(\tilde f_h) \bigr) \biggr|^2 \Biggr] + C L^2 \Bigl( \frac{1}{Nh} + h^4 \Bigr) .
+    \label{eq: mse split}
+\end{equation}
+Telescoping $\tilde\phi_h(Y_{k+1}) - \tilde\phi_h(Y_k)$ along the chain gives the time-averaged error formula
+\begin{equation}
+    \frac1N \sum_{k=0}^{N-1} \bigl( \tilde f_h(Y_k) - \tilde\pi_h(\tilde f_h) \bigr)
+    = \frac{\tilde\phi_h(Y_0) - \tilde\phi_h(Y_N)}{Nh} + \frac1N \sum_{k=0}^{N-1} \Upsilon_k + \frac1N \sum_{k=0}^{N-1} \Psi_k ,
+    \label{eq: time average formula}
+\end{equation}
+with the discretization term and the martingale difference
+\begin{equation}
+    \Upsilon_k := \frac{\tilde\phi_h(Y_{k+1}) - \tilde\phi_h(\tilde Y_k(h))}{h} , \qquad
+    \Psi_k := \frac{\tilde\phi_h(\tilde Y_k(h)) - \tilde\phi_h(Y_k)}{h} + \tilde f_h(Y_k) - \tilde\pi_h(\tilde f_h) ,
+    \label{eq: Upsilon Psi}
+\end{equation}
+where $\Upsilon_k$ and $\Psi_k$ are $\mathcal F_{k+1}$-measurable and $\mathbb E_k \Psi_k = 0$ by \eqref{eq: modified semigroup} and \eqref{eq: modified poisson}. The conditional mean $\mathbb E_k \Upsilon_k$ is the local weak error on $\tilde\phi_h$ of one step of NC-SGLM against the modified dynamics \eqref{eq: modified step}, divided by $h$.
+
+\begin{proof}[Proof of Theorem~\ref{thm: mse}]
+Let $h \in (0,h_0]$, $P \Ge 2$ and $N \Ge 1$. Taking expectations in \eqref{eq: lyapunov} with $n = 6$ and iterating over $k$ gives
+\begin{equation}
+    \mathbb E|Y_k|^{12} \Le C \bigl( 1 + |Y_0| \bigr)^{12} , \qquad k \Ge 0 ,
+    \label{eq: nc moments}
+\end{equation}
+and \eqref{eq: nc moments}, \eqref{eq: step size} and the bound $\mathbb E_k |\tilde Y_k(h) - Y_k|^2 \Le C h (1 + |Y_k|)^2$, which follows from \citep[Lemma~6]{ye2026sglm}, give
+\begin{equation}
+    \mathbb E |Y_{k+1} - Y_k|^2 + \mathbb E |\tilde Y_k(h) - Y_k|^2 \Le C h \bigl( 1 + |Y_0| \bigr)^2 .
+    \label{eq: nc second moments}
+\end{equation}
+
+For $Nh \Ge 1$, \eqref{eq: time average formula} and the Cauchy--Schwarz inequality bound the mean square time average error by
+\begin{equation}
+    \frac{3}{N^2 h^2}\, \mathbb E\bigl| \tilde\phi_h(Y_0) - \tilde\phi_h(Y_N) \bigr|^2
+    + \frac{3}{N^2}\, \mathbb E \biggl| \sum_{k=0}^{N-1} \Upsilon_k \biggr|^2
+    + \frac{3}{N^2}\, \mathbb E \biggl| \sum_{k=0}^{N-1} \Psi_k \biggr|^2 ,
+    \label{eq: three terms}
+\end{equation}
+the sum of the boundary term, the discretization term and the martingale term. By the Lipschitz bound on $\tilde\phi_h$ in \eqref{eq: modified class bounds} and \eqref{eq: nc moments}, the boundary term satisfies
+\begin{equation*}
+    \frac{3}{N^2 h^2}\, \mathbb E\bigl| \tilde\phi_h(Y_0) - \tilde\phi_h(Y_N) \bigr|^2 \Le \frac{C L^2}{(Nh)^2} \bigl( 1 + |Y_0| \bigr)^2 \Le \frac{C L^2}{Nh} \bigl( 1 + |Y_0| \bigr)^2 .
+\end{equation*}
+In the discretization term, $\Upsilon_k$ is split into its conditional mean $\mathbb E_k \Upsilon_k$ and the fluctuation $\Upsilon_k - \mathbb E_k \Upsilon_k$. By \eqref{eq: Upsilon Psi}, Lemma~\ref{lem: local} with $G = \tilde\phi_h$ and \eqref{eq: modified class bounds} give
+\begin{equation*}
+    |\mathbb E_k \Upsilon_k| \Le C L h^2 \bigl( 1 + |Y_k| \bigr)^6 ,
+\end{equation*}
+and Jensen's inequality and \eqref{eq: nc moments} give
+\begin{equation*}
+    \frac{1}{N^2}\, \mathbb E \biggl| \sum_{k=0}^{N-1} \mathbb E_k \Upsilon_k \biggr|^2 \Le C L^2 \bigl( 1 + |Y_0| \bigr)^{12} h^4 .
+\end{equation*}
+Since $\mathbb E_k \Psi_k = 0$ and $\Psi_k - h^{-1} \bigl( \tilde\phi_h(\tilde Y_k(h)) - \tilde\phi_h(Y_k) \bigr)$ is $\mathcal F_k$-measurable, the Lipschitz bound on $\tilde\phi_h$ and \eqref{eq: nc second moments} give, for the martingale differences $\Psi_k$ and $\Upsilon_k - \mathbb E_k \Upsilon_k$,
+\begin{equation*}
+    \mathbb E|\Psi_k|^2 + \mathbb E\bigl| \Upsilon_k - \mathbb E_k \Upsilon_k \bigr|^2 \Le \frac{1}{h^2}\, \mathbb E\bigl| \tilde\phi_h(\tilde Y_k(h)) - \tilde\phi_h(Y_k) \bigr|^2 + \mathbb E|\Upsilon_k|^2 \Le \frac{C L^2}{h} \bigl( 1 + |Y_0| \bigr)^2 ,
+\end{equation*}
+and their orthogonality bounds the martingale term and the sum of the fluctuations by
+\begin{equation*}
+    \frac{3}{N^2}\, \mathbb E \biggl| \sum_{k=0}^{N-1} \Psi_k \biggr|^2 + \frac{1}{N^2}\, \mathbb E \biggl| \sum_{k=0}^{N-1} \bigl( \Upsilon_k - \mathbb E_k \Upsilon_k \bigr) \biggr|^2 \Le \frac{C L^2}{Nh} \bigl( 1 + |Y_0| \bigr)^2 .
+\end{equation*}
+Inserting the bounds on the boundary term, on the conditional means $\mathbb E_k \Upsilon_k$, and on the martingale term and the fluctuations into \eqref{eq: three terms} and \eqref{eq: mse split} proves \eqref{eq: mse bound} for $Nh \Ge 1$. For $Nh < 1$, $|f(x) - \pi(f)| \Le C L (1 + |x|)$ by Assumption~\ref{ass: f} and the moments of $\pi$ \citep[Lemma~11]{ye2026sglm}, and $\mathbb E |Z_k|^2 \Le C (1 + |Y_0|)^2$ by \eqref{eq: nc moments}, so that
+\begin{equation*}
+    \mathrm{MSE}(N,h) \Le C L^2 \bigl( 1 + |Y_0| \bigr)^2 \Le \frac{C L^2}{Nh} \bigl( 1 + |Y_0| \bigr)^2 .
+\end{equation*}
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm: uniform weak}: uniform-in-time weak error}
+\label{app: uniform}
+
+Recall that $(Y_0(t))_{t \Ge 0}$ is the solution of the overdamped Langevin dynamics \eqref{eq: overdamped langevin} with $Y_0(0) = Y_0$. For $t \Ge 0$ and a measurable function $F$ of polynomial growth, the semigroup $e^{t\mathcal L}$ satisfies
+\begin{equation}
+    (e^{t\mathcal L} F)(y) = \mathbb E\bigl[ F(Y_0(t)) \bigr] , \qquad Y_0 = y .
+    \label{eq: langevin semigroup}
+\end{equation}
+The proof of Theorem~\ref{thm: uniform weak} splits the weak error $\mathbb E[f(Z_n)] - \mathbb E[f(Y_0(nh))]$ into two differences.
+\begin{itemize}
+    \item The first difference is $\mathbb E[\tilde f_h(Y_n)] - (e^{nh\tilde{\mathcal L}_h} \tilde f_h)(Y_0)$ between NC-SGLM and the modified dynamics \eqref{eq: modified step}. It sums the local weak errors of Lemma~\ref{lem: local} and is of order $h^2$ uniformly in time.
+    \item The second difference is $(e^{nh\tilde{\mathcal L}_h} \tilde f_h)(Y_0) - (e^{nh\mathcal L} f)(Y_0)$ between the modified dynamics and the overdamped Langevin dynamics. By Lemma~\ref{lem: langevin ergodicity}, it is the modified bias of order $h^2$ plus a term of order $h$ that decays exponentially in $nh$.
+\end{itemize}
+Appendix~\ref{app: langevin ergodicity} proves the ergodicity estimate of Lemma~\ref{lem: langevin ergodicity}, Appendix~\ref{app: uniform proof} proves Theorem~\ref{thm: uniform weak}, and Appendix~\ref{app: first order} shows by an example that the term of first order in \eqref{eq: uniform weak} cannot be removed.
+
+\subsection{Ergodicity estimate for functions of quadratic growth}
+\label{app: langevin ergodicity}
+
+Lemma~\ref{lem: langevin ergodicity} bounds $(e^{t\mathcal L} F)(y) - \pi(F)$ by a term decaying exponentially in $t$.
+
+\begin{lemma}
+\label{lem: langevin ergodicity}
+Under Assumption~\ref{ass: U}, there are $C$ and $\lambda_1 > 0$, depending only on $m$, $M$, $R$ and $d$, such that for every $K \Ge 0$ and every $F : \mathbb R^d \to \mathbb R$ with $|F(x) - F(x')| \Le K (1 + |x| + |x'|)\, |x - x'|$ for $x, x' \in \mathbb R^d$,
+\begin{equation}
+    \bigl| (e^{t\mathcal L} F)(y) - \pi(F) \bigr| \Le C K e^{-\lambda_1 t} \bigl( 1 + |y|^2 \bigr), \qquad t \Ge 0, \quad y \in \mathbb R^d .
+    \label{eq: langevin ergodicity}
+\end{equation}
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem: langevin ergodicity}]
+Let $(Y_0(t))_{t \Ge 0}$ be the solution of the overdamped Langevin dynamics \eqref{eq: overdamped langevin} with $Y_0(0) = y$, and let $2\lambda_1$ be the rate of \citep[Theorem~1]{ye2026sglm}. It\^o's formula for $|Y_0(t)|^4$ and the bound $x \cdot \nabla U(x) \Ge \frac m4 |x|^2 - C$ of \citep[Lemma~11]{ye2026sglm} give
+\begin{equation}
+    \mathbb E |Y_0(t)|^4 \Le |y|^4 + C , \qquad t \Ge 0 ,
+    \label{eq: langevin fourth moment}
+\end{equation}
+and $\pi(|x|^4) \Le C$ by \citep[Lemma~11]{ye2026sglm}. By the Kantorovich--Rubinstein duality, the bound (3.8) of \citep[Theorem~1]{ye2026sglm} gives, for every $t \Ge 0$, a random vector $X$ with the law $\pi$ such that
+\begin{equation}
+    \mathbb E |Y_0(t) - X| = \sup_{\norm{\nabla \psi}_\infty \Le 1} \bigl| (e^{t\mathcal L} \psi)(y) - \pi(\psi) \bigr| \Le C (1 + |y|)\, e^{-2\lambda_1 t} .
+    \label{eq: langevin coupling}
+\end{equation}
+Since $(e^{t\mathcal L} F)(y) - \pi(F) = \mathbb E\bigl[ F(Y_0(t)) - F(X) \bigr]$ and $|Y_0(t) - X| \Le 1 + |Y_0(t)| + |X|$, the condition on $F$ and the Cauchy--Schwarz inequality give
+\begin{equation*}
+    \bigl| (e^{t\mathcal L} F)(y) - \pi(F) \bigr| \Le K\, \mathbb E\bigl[ \bigl( 1 + |Y_0(t)| + |X| \bigr) |Y_0(t) - X| \bigr] \Le K \Bigl( \mathbb E\bigl( 1 + |Y_0(t)| + |X| \bigr)^3 \Bigr)^{\frac12} \bigl( \mathbb E |Y_0(t) - X| \bigr)^{\frac12} ,
+\end{equation*}
+and \eqref{eq: langevin fourth moment}, $\pi(|x|^4) \Le C$ and \eqref{eq: langevin coupling} give \eqref{eq: langevin ergodicity}.
+\end{proof}
+
+% human check ends here
+\subsection{Proof of Theorem~\ref{thm: uniform weak}}
+\label{app: uniform proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm: uniform weak}]
+Let $h \in (0,h_0]$, $P \Ge 2$, $n \Ge 0$ and $Y_0 \in \mathbb R^d$, and let $\lambda_0$ be the rate of Lemma~\ref{lem: regular}. By \eqref{eq: test function shift} and \eqref{eq: langevin semigroup}, the weak error splits as
+\begin{equation}
+    \mathbb E[f(Z_n)] - \mathbb E[f(Y_0(nh))] = \underbrace{\mathbb E[\tilde f_h(Y_n)] - (e^{nh\tilde{\mathcal L}_h} \tilde f_h)(Y_0)}_{\mathcal D_{n,h}^{(1)}} + \underbrace{(e^{nh\tilde{\mathcal L}_h} \tilde f_h)(Y_0) - (e^{nh\mathcal L} f)(Y_0)}_{\mathcal D_{n,h}^{(2)}} . \vspace{-10pt}
+    \label{eq: uniform split}
+\end{equation}
+
+For $\mathcal D_{n,h}^{(1)}$, telescoping over the steps and \eqref{eq: modified semigroup} give, with $\mathbb E_k$ of \eqref{eq: filtration} and $\tilde Y_k$ of \eqref{eq: modified step},
+\begin{equation}
+\begin{aligned}
+    \mathcal D_{n,h}^{(1)} & = \sum_{k=0}^{n-1} \mathbb E\Bigl[ (e^{(n-k-1)h\tilde{\mathcal L}_h} \tilde f_h)(Y_{k+1}) - (e^{(n-k)h\tilde{\mathcal L}_h} \tilde f_h)(Y_k) \Bigr] \\
+    & = \sum_{k=0}^{n-1} \mathbb E\Bigl[ \mathbb E_k\bigl[ (e^{(n-k-1)h\tilde{\mathcal L}_h} \tilde f_h)(Y_{k+1}) - (e^{(n-k-1)h\tilde{\mathcal L}_h} \tilde f_h)(\tilde Y_k(h)) \bigr] \Bigr] .
+\end{aligned}
+    \label{eq: uniform telescoping}
+\end{equation}
+Taking expectations in \eqref{eq: lyapunov} for the moment of order $6$ and iterating over $k$ gives
+\begin{equation}
+    \mathbb E\bigl( 1 + |Y_k| \bigr)^6 \Le C \bigl( 1 + e^{-\frac{3m}{16} kh} |Y_0|^6 \bigr) , \qquad k \Ge 0 .
+    \label{eq: sixth moment}
+\end{equation}
+With $\lambda_1$ of Lemma~\ref{lem: langevin ergodicity}, we take in \eqref{eq: uniform weak}
+\begin{equation}
+    \lambda = \frac12 \min\Bigl\{ \lambda_0, \lambda_1, \frac{3m}{16} \Bigr\} .
+    \label{eq: uniform rate}
+\end{equation} Since $\lambda_0 h_0 \Le 1$ by Lemma~\ref{lem: regular} and $\min\{ \lambda_0, \frac{3m}{16} \} \Ge 2\lambda$ by \eqref{eq: uniform rate},
+\begin{equation}
+    \sum_{k=0}^{n-1} e^{-\lambda_0 (n-k-1) h} \Le \frac{2}{\lambda_0 h} , \qquad
+    \sum_{k=0}^{n-1} e^{-\lambda_0 (n-k-1) h - \frac{3m}{16} kh} \Le n\, e^{-2\lambda (n-1) h} \Le C n\, e^{-2\lambda nh} .
+    \label{eq: uniform sums}
+\end{equation}
+Lemma~\ref{lem: local} with $G = e^{(n-k-1)h\tilde{\mathcal L}_h} \tilde f_h$, \eqref{eq: modified decay} and \eqref{eq: sixth moment} bound the terms of \eqref{eq: uniform telescoping}, and \eqref{eq: uniform sums} bounds their sum:
+\begin{equation}
+    \bigl| \mathcal D_{n,h}^{(1)} \bigr| \Le C L h^3 \sum_{k=0}^{n-1} e^{-\lambda_0 (n-k-1) h} \Bigl( 1 + e^{-\frac{3m}{16} kh} |Y_0|^6 \Bigr) \Le C L h^2 + C L h^2\, nh\, e^{-2\lambda nh}\, |Y_0|^6 .
+    \label{eq: uniform first}
+\end{equation}
+
+For $\mathcal D_{n,h}^{(2)}$, let $F_s$ be the difference of the generators $\tilde{\mathcal L}_h$ and $\mathcal L$ applied to $e^{s\tilde{\mathcal L}_h} \tilde f_h$,
+\begin{equation}
+    F_s := \bigl( \nabla U - \nabla \tilde U_h \bigr) \cdot \nabla e^{s\tilde{\mathcal L}_h} \tilde f_h = \bigl( \tilde{\mathcal L}_h - \mathcal L \bigr) e^{s\tilde{\mathcal L}_h} \tilde f_h , \qquad s \Ge 0 .
+    \label{eq: drift difference}
+\end{equation}
+The bounds $\max_{i = 1, 2} \norm{\nabla^i \tilde U_h(x) - \nabla^i U(x)} \Le C h (1 + |x|)$ of \citep[Lemma~3]{ye2026sglm}, \eqref{eq: modified decay} and the bound $\pi(|x|) \Le C$ of \citep[Lemma~11]{ye2026sglm} give
+\begin{equation}
+    |F_s(x)| + |\nabla F_s(x)| \Le C L h\, e^{-\lambda_0 s} (1 + |x|) , \qquad |\pi(F_s)| \Le C L h\, e^{-\lambda_0 s} , \qquad s \Ge 0 , \quad x \in \mathbb R^d .
+    \label{eq: drift difference bound}
+\end{equation}
+For $t \Ge 0$ and $s \in [0,t]$, the semigroup of the modified dynamics satisfies
+\begin{equation*}
+    \partial_s e^{(t-s)\tilde{\mathcal L}_h} \tilde f_h = -\tilde{\mathcal L}_h e^{(t-s)\tilde{\mathcal L}_h} \tilde f_h ,
+\end{equation*}
+so that It\^o's formula and \eqref{eq: drift difference} give
+\begin{equation*}
+    \D\, \bigl( e^{(t-s)\tilde{\mathcal L}_h} \tilde f_h \bigr)\bigl( Y_0(s) \bigr) = -F_{t-s}\bigl( Y_0(s) \bigr)\, \D s + \sqrt2\, \nabla \bigl( e^{(t-s)\tilde{\mathcal L}_h} \tilde f_h \bigr)\bigl( Y_0(s) \bigr) \cdot \D B_s .
+\end{equation*}
+The stochastic integral has mean $0$, since $\nabla e^{(t-s)\tilde{\mathcal L}_h} \tilde f_h$ is bounded by \eqref{eq: modified decay}. We integrate over $s \in [0,t]$, take expectations with \eqref{eq: langevin semigroup}, substitute $s \mapsto t - s$ and add $\bigl( e^{t\mathcal L} (\tilde f_h - f) \bigr)(Y_0)$ to both sides:
+\begin{equation}
+    (e^{t\tilde{\mathcal L}_h} \tilde f_h)(Y_0) - (e^{t\mathcal L} f)(Y_0) = \bigl( e^{t\mathcal L} (\tilde f_h - f) \bigr)(Y_0) + \int_0^t (e^{(t-s)\mathcal L} F_s)(Y_0)\, \D s .
+    \label{eq: modified duhamel}
+\end{equation}
+Taylor's formula for $\nabla f$ to the order $1$ in \eqref{eq: modified test function}, the bound $\norm{\nabla^3 f}_\infty \Le L$ of \eqref{eq: f bounds} and $\mathbb E\chi = 0$ give $\norm{\nabla (\tilde f_h - f)}_\infty \Le \frac{dLh}4$. Lemma~\ref{lem: langevin ergodicity}, applied in \eqref{eq: modified duhamel} to $\tilde f_h - f$ with $K = \frac{dLh}4$ and to $F_s$ with $K = C L h\, e^{-\lambda_0 s}$ by \eqref{eq: drift difference bound}, gives, with $\lambda$ of \eqref{eq: uniform rate},
+\begin{equation}
+    \biggl| (e^{t\tilde{\mathcal L}_h} \tilde f_h)(Y_0) - (e^{t\mathcal L} f)(Y_0) - \pi\bigl( \tilde f_h - f \bigr) - \int_0^t \pi(F_s)\, \D s \biggr| \Le C L h\, (1 + t)\, e^{-2\lambda t} \bigl( 1 + |Y_0|^2 \bigr) .
+    \label{eq: modified comparison}
+\end{equation}
+As $t \to \infty$, \eqref{eq: modified convergence} turns \eqref{eq: modified comparison} into
+\begin{equation}
+    \pi\bigl( \tilde f_h - f \bigr) + \int_0^\infty \pi(F_s)\, \D s = \tilde\pi_h(\tilde f_h) - \pi(f) .
+    \label{eq: modified bias identity}
+\end{equation}
+At $t = nh$, \eqref{eq: modified bias identity} turns \eqref{eq: modified comparison} into
+\begin{equation*}
+    \biggl| \mathcal D_{n,h}^{(2)} - \bigl( \tilde\pi_h(\tilde f_h) - \pi(f) \bigr) + \int_{nh}^\infty \pi(F_s)\, \D s \biggr| \Le C L h\, (1 + nh)\, e^{-2\lambda nh} \bigl( 1 + |Y_0|^2 \bigr) .
+\end{equation*}
+The bound on the modified bias in \eqref{eq: modified class bounds} and the bound on $\pi(F_s)$ in \eqref{eq: drift difference bound} then give
+\begin{equation}
+    \bigl| \mathcal D_{n,h}^{(2)} \bigr| \Le C L h^2 + C L h\, (1 + nh)\, e^{-2\lambda nh} \bigl( 1 + |Y_0|^2 \bigr) .
+    \label{eq: uniform second}
+\end{equation}
+Inserting \eqref{eq: uniform first} and \eqref{eq: uniform second} into \eqref{eq: uniform split}, with $(1 + nh)\, e^{-2\lambda nh} \Le C e^{-\lambda nh}$, gives \eqref{eq: uniform weak}.
+\end{proof}
+
+\subsection{Necessity of the term of first order}
+\label{app: first order}
+
+The following example shows that the term of first order in $h$ in \eqref{eq: uniform weak} is necessary. Let $d = 1$, $U(x) = x^2/2$, $g = \nabla U$ and $f(x) = x$, which satisfy the assumptions of Theorem~\ref{thm: uniform weak} with $m = M = L = 1$ and $R = 0$. Then \eqref{eq: nc sglm} is LM, that is, \eqref{eq: sglm} with the full gradient, for every noise corrector satisfying the polynomial bound, as noted after \eqref{eq: bias limit}. The samples of LM satisfy $\mathbb E[Z_n] = \mathbb E[Y_n] = (1 - h)^n Y_0$, while $\mathbb E[Y_0(nh)] = e^{-nh} Y_0$. Since, uniformly in $n$,
+\begin{equation*}
+    (1 - h)^n - e^{-nh} = -\frac h2\, nh\, e^{-nh} + \mathcal O(h^2) ,
+\end{equation*}
+the weak error at the time $nh = 1$, that is, for $h = 1/n$, is
+\begin{equation*}
+    \mathbb E[Z_n] - \mathbb E[Y_0(nh)] = -\frac{h}{2e}\, Y_0 + \mathcal O\bigl( h^2 |Y_0| \bigr) .
+\end{equation*}
+Hence, for $Y_0 \neq 0$, the weak error at the time $nh = 1$ is of order $h$. Since \eqref{eq: uniform first} bounds $|\mathcal D_{n,h}^{(1)}|$ by $C h^2 (1 + |Y_0|)^6$ at $nh = 1$, this term of order $h$ comes from $\mathcal D_{n,h}^{(2)}$.
+
+\section{Proof of Theorem~\ref{thm: bias}: numerical bias estimate}
+\label{app: bias}
+
+The proof of Theorem~\ref{thm: bias} compares NC-SGLM with the full gradient LM,
+\begin{equation}
+    Z_k = Y_k + \sqrt{\frac h2}\, \chi_k , \quad
+    Y_{k+1} = Y_k - h\, \nabla U(Z_k) + \sqrt{2h}\, \chi_k .
+    \label{eq: lm}
+    \tag{LM}
+\end{equation}
+Since the full gradient satisfies Assumption~\ref{ass: g} and NC-SGLM with $g = \nabla U$ is \eqref{eq: lm}, Lemmas~\ref{lem: invariant} and \ref{lem: local} apply to \eqref{eq: lm}. The bias of NC-SGLM splits into the bias $\pi_h^{\mathrm{LM}}(f) - \pi(f)$ from LM and the difference $\pi_h(f) - \pi_h^{\mathrm{LM}}(f)$ from stochastic gradients. Appendices~\ref{app: lm density} and \ref{app: lm ergodicity} give the transition density, the exponential ergodicity and the semigroup estimates of LM, Appendix~\ref{app: one step comparison} compares a step of NC-SGLM with a step of LM, Appendix~\ref{app: second target} constructs the midpoint distribution $\nu_h$, and Appendix~\ref{app: bias proof} combines these results into Theorem~\ref{thm: bias}.
+Throughout this appendix, the noise corrector $\mathcal S_h$ satisfies the polynomial bound \eqref{eq: corrector conditions}, and $h_0$ also satisfies $h_0 M \Le \frac14$, $h_0 M^2 \Le \frac m8$ and the conditions stated in the proofs below.
+
+The midpoint distribution $\nu_h$ plays the role of the modified target $\tilde\pi_h$ in \citep[Section~4.2]{ye2026sglm}, but it is built on the midpoint potential $V_h$ of \eqref{eq: Vh} rather than on the modified potential, and it must meet two requirements. First, $\nu_h$ must satisfy
+\begin{equation*}
+    \nu_h(\tilde f_h) - \pi(f) = \mathcal O(L h^3)
+\end{equation*}
+for the modified test function $\tilde f_h = e^{\frac h4 \Delta} f$ of \eqref{eq: modified test function}. Then, for the invariant distribution $\widebar\mu_h$ of the chain $(Y_k)_{k \Ge 0}$ of \eqref{eq: lm}, \eqref{eq: numerical invariant} and this requirement reduce the bias of LM to $\widebar\mu_h(\tilde f_h) - \nu_h(\tilde f_h)$:
+\begin{equation*}
+    \pi_h^{\mathrm{LM}}(f) - \pi(f) = \widebar\mu_h(\tilde f_h) - \pi(f) = \widebar\mu_h(\tilde f_h) - \nu_h(\tilde f_h) + \mathcal O(L h^3) .
+\end{equation*} Formally, this requirement amounts to the expansion
+\begin{equation}
+    \nu_h = \pi - \frac h4\, \Delta \pi + \frac{h^2}{32}\, \Delta^2 \pi + \mathcal O(h^3) .
+    \label{eq: nu expansion}
+\end{equation}
+Second, the change of $\nu_h$ under one step of LM must have an explicit term of order $h^3$, which, divided by the step size $h$, gives the coefficient $\frac1{24}\, \pi(\nabla^3 \phi_0 : \nabla^3 U)$ of $h^2$ in \eqref{eq: bias}. The construction of $\nu_h$ in Appendix~\ref{app: second target} is therefore the core of the proof.
+
+\subsection{Markov transition density of LM}
+\label{app: lm density}
+
+This subsection defines the one-step operators of NC-SGLM and LM, derives the transition density of LM by a change of variables in the Gaussian vector of one step, and bounds the midpoint potential in this density.
+
+For the initial state $Y_0 = y \in \mathbb R^d$, with $Z_0 = Y_0 + \sqrt{h/2}\, \chi_0$ of \eqref{eq: lm} and the LM step $\widebar D_0$ of \eqref{eq: lm step}, and for a measurable function $G$ on $\mathbb R^d$ of polynomial growth, the one-step operators are
+\begin{equation}
+    (\mathcal P_h G)(y) := \mathbb E\bigl[ G(Y_1) \bigr] , \qquad
+    (\widebar{\mathcal P}_h G)(y) := \mathbb E\bigl[ G(Y_0 + \widebar D_0) \bigr] , \qquad Y_0 = y ,
+    \label{eq: one step operators}
+\end{equation}
+where $Y_1$ is the state after one step of \eqref{eq: nc sglm} from $Y_0$. For a probability measure $\mu$ on $\mathbb R^d$, $\widebar{\mathcal P}_h^* \mu$ denotes the law of $Y_0 + \widebar D_0$ for $Y_0 \sim \mu$ independent of $\chi_0$. For $n \Ge 0$, $\widebar{\mathcal P}_{nh}^*$ denotes the transition of LM on probability measures over the time $nh$: $\widebar{\mathcal P}_{nh}^* \mu$ is the law after $n$ steps of LM from $Y_0 \sim \mu$. The transition density $\widebar{\mathcal P}_h^*(y, \cdot)$ of LM is the density of the state $y + \widebar D_0$ after the LM step from the initial state $Y_0 = y$, and, for a probability density $\nu$ on $\mathbb R^d$,
+\begin{equation}
+    (\widebar{\mathcal P}_h^* \nu)(x) = \int_{\mathbb R^d} \nu(y)\, \widebar{\mathcal P}_h^*(y, x)\, \D y , \qquad x \in \mathbb R^d .
+    \label{eq: density step}
+\end{equation}
+By Lemma~\ref{lem: invariant} with $g = \nabla U$, $\widebar\mu_h$ is the unique invariant distribution of $\widebar{\mathcal P}_h^*$ and satisfies $\widebar\mu_h(|y|^{12}) \Le C$. By \eqref{eq: numerical invariant}, the numerical invariant distribution $\widebar\pi_h := \pi_h^{\mathrm{LM}}$ of LM in \eqref{eq: lm bias} is $\widebar\pi_h = \widebar\mu_h * \mathcal N(0, \frac h2\, I_d)$.
+
+In this appendix, $D_0$, $\mu_h$, $\pi_h$ and $\mathcal P_h$ without a bar are defined for \eqref{eq: nc sglm}, and $\widebar D_0$, $\widebar\mu_h$, $\widebar\pi_h$ and $\widebar{\mathcal P}_h$ with a bar are defined for \eqref{eq: lm}. In particular, we use $\widebar\pi_h$ instead of $\pi_h^{\mathrm{LM}}$ in the proofs for consistency of notation. Since $|\nabla U(Z_0)| \Le M (1 + |Y_0| + |\chi_0|)$ for $h \Le 1$, the LM step satisfies
+\begin{equation}
+    |\widebar D_0| \Le \sqrt{2h}\, |\chi_0| + h M \bigl( 1 + |Y_0| + |\chi_0| \bigr) .
+    \label{eq: lm step bound}
+\end{equation}
+
+In terms of $Z_0$, the state after the LM step is
+\begin{equation}
+    Y_0 + \widebar D_0 = 2 \Bigl( Z_0 - \frac h2\, \nabla U(Z_0) \Bigr) - Y_0 .
+    \label{eq: lm step map}
+\end{equation}
+Since $\frac h2 M \Le \frac18$, the map $w \mapsto x + \frac h2\, \nabla U(w)$ is a contraction of $\mathbb R^d$ for every $x \in \mathbb R^d$, with a unique fixed point. Next we define the midpoint map and the midpoint potential.
+
+\medskip
+\noindent\colorbox{gray!10}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
+The \emph{midpoint map} $w_h$ and the \emph{midpoint potential} $V_h$ are
+\begin{equation}
+    w_h(x) - \frac h2\, \nabla U\bigl( w_h(x) \bigr) = x , \qquad V_h(x) := U\bigl( w_h(x) \bigr) - \frac h4\, \bigl| \nabla U\bigl( w_h(x) \bigr) \bigr|^2 , \qquad x \in \mathbb R^d .
+    \label{eq: Vh}
+\end{equation}
+\end{minipage}}
+\medskip
+
+Hence $w_h$ is the inverse of the map $w \mapsto w - \frac h2\, \nabla U(w)$, a diffeomorphism of $\mathbb R^d$ whose Jacobian satisfies
+\begin{equation}
+    \frac98\, I_d \succeq I_d - \frac h2\, \nabla^2 U(w) \succeq \frac78\, I_d , \qquad w \in \mathbb R^d .
+    \label{eq: preimage jacobian}
+\end{equation}
+Differentiating \eqref{eq: Vh} gives
+\begin{equation}
+\begin{gathered}
+    \nabla w_h(x) = \Bigl( I_d - \frac h2\, \nabla^2 U\bigl( w_h(x) \bigr) \Bigr)^{-1} , \qquad
+    \nabla V_h(x) = \nabla U\bigl( w_h(x) \bigr) , \\
+    \nabla^2 V_h(x) = \nabla^2 U\bigl( w_h(x) \bigr) \Bigl( I_d - \frac h2\, \nabla^2 U\bigl( w_h(x) \bigr) \Bigr)^{-1} , \qquad
+    I_d + \frac h2\, \nabla^2 V_h(x) = \Bigl( I_d - \frac h2\, \nabla^2 U\bigl( w_h(x) \bigr) \Bigr)^{-1} .
+\end{gathered}
+    \label{eq: Vh hessian}
+\end{equation}
+By \eqref{eq: Vh hessian} and \eqref{eq: preimage jacobian} at $w = w_h(x)$,
+\begin{equation}
+    \frac87\, I_d \succeq \nabla w_h(x) = I_d + \frac h2\, \nabla^2 V_h(x) \succeq \frac89\, I_d , \qquad x \in \mathbb R^d .
+    \label{eq: Vh spectrum}
+\end{equation}
+
+The midpoint map $w_h$ and the midpoint potential $V_h$ allow an explicit expression for the transition density $\widebar{\mathcal P}_h^*(y, y')$ of LM. By \eqref{eq: Vh}, the map $w \mapsto 2 (w - \frac h2\, \nabla U(w)) - y$ in \eqref{eq: lm step map} with the initial state $Y_0 = y$ sends $w$ to $y'$ if and only if $w = w_h(\frac{y + y'}2)$, and its Jacobian determinant is $2^d \det(I_d - \frac h2\, \nabla^2 U(w))$. By \eqref{eq: Vh} and $\nabla V_h = \nabla U \circ w_h$ of \eqref{eq: Vh hessian},
+\begin{equation}
+    w_h\Bigl( \frac{y + y'}2 \Bigr) - y = \frac12\, (y' - y) + \frac h2\, \nabla V_h\Bigl( \frac{y + y'}2 \Bigr) , \qquad y, y' \in \mathbb R^d .
+    \label{eq: preimage midpoint}
+\end{equation}
+For the initial state $Y_0 = y$ and the state $y' = y + \widebar D_0$ after the LM step, the map in \eqref{eq: lm step map} sends $Z_0 = y + \sqrt{h/2}\, \chi_0$ to $y'$, so that $w_h(\frac{y + y'}2) = Z_0$ and \eqref{eq: preimage midpoint} gives
+\begin{equation}
+    y' = y - h\, \nabla V_h\Bigl( \frac{y + y'}2 \Bigr) + \sqrt{2h}\, \chi_0 ,
+    \label{eq: lm midpoint step}
+\end{equation}
+that is, the LM step is a midpoint step with the midpoint potential $V_h$. The change of variables from $w$ to $y'$ in the law $\mathcal N(y, \frac h2\, I_d)$ of $Z_0$, together with \eqref{eq: Vh hessian} and \eqref{eq: preimage midpoint}, gives the transition density of LM:
+\begin{equation}
+    \widebar{\mathcal P}_h^*(y, y') = \Lambda_h\Bigl( \frac{y + y'}{2} \Bigr)\, (4\pi h)^{-\frac d2} \exp\Bigl( -\frac{|y' - y|^2}{4h} - \frac12\, (y' - y) \cdot \nabla V_h\Bigl( \frac{y + y'}{2} \Bigr) \Bigr) , \quad y, y' \in \mathbb R^d ,
+    \label{eq: lm density}
+\end{equation}
+where $\Lambda_h(x)$ is defined as
+\begin{equation}
+    \Lambda_h(x) := \det\Bigl( I_d + \frac h2\, \nabla^2 V_h(x) \Bigr) \exp\Bigl( -\frac h4\, |\nabla V_h(x)|^2 \Bigr) , \qquad x \in \mathbb R^d .
+    \label{eq: lm density factor}
+\end{equation}
+
+Lemma~\ref{lem: lm density} below gives the estimates of $V_h$ used in the rest of this appendix.
+
+\begin{lemma}
+\label{lem: lm density}
+Under Assumption~\ref{ass: U}, for every $h \in (0,h_0]$, the midpoint potential $V_h$ of \eqref{eq: Vh} satisfies, for $x \in \mathbb R^d$,
+\begin{equation}
+\begin{gathered}
+    \max_{2 \Le i \Le 8}\, \norm{\nabla^i V_h(x)} \Le C , \qquad
+    |\nabla V_h(x)| \Le C (1 + |x|) , \qquad
+    V_h(x) - U(0) \Ge \frac{m}{64}\, |x|^2 - C , \\
+    \max_{1 \Le i \Le 7}\, \norm{\nabla^i V_h(x) - \nabla^i U(x)} \Le C h (1 + |x|) ,
+\end{gathered}
+    \label{eq: Vh bounds}
+\end{equation}
+the error of the midpoint rule for the line integral $V_h(y') - V_h(y)$ of $\nabla V_h$ satisfies, for $y, y' \in \mathbb R^d$,
+\begin{equation}
+    \Bigl| V_h(y') - V_h(y) - (y' - y) \cdot \nabla V_h\Bigl( \frac{y + y'}2 \Bigr) \Bigr| \Le C |y' - y|^3 ,
+    \label{eq: midpoint}
+\end{equation}
+and $V_h$ satisfies, with all functions evaluated at $x \in \mathbb R^d$,
+\begin{equation}
+\begin{aligned}
+    & \Bigl| V_h - U - \frac h4\, |\nabla U|^2 - \frac{h^2}{8}\, \nabla^2 U[\nabla U, \nabla U] \Bigr| + h\, \Bigl| \Delta V_h - \Delta U - \frac h4\, \Delta |\nabla U|^2 \Bigr| \\
+    & \quad + h^2\, \Bigl| \nabla^2 V_h : \nabla^2 V_h + \frac12\, \Delta^2 V_h - \nabla^2 U : \nabla^2 U - \frac12\, \Delta^2 U \Bigr| \Le C h^3 (1 + |x|)^4 .
+\end{aligned}
+    \label{eq: Vh expansion}
+\end{equation}
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem: lm density}]
+To prove \eqref{eq: Vh bounds}, we use $\nabla V_h = \nabla U \circ w_h$, $\norm{\nabla w_h(x)} \Le \frac87$ and $\norm{\nabla w_h(x) - I_d} \Le C h$, from \eqref{eq: Vh hessian} and \eqref{eq: Vh spectrum}. The formula for $\nabla w_h$, differentiated up to the order $6$ with the derivatives of $U$ of orders $3$ to $8$, bounds $\nabla^i w_h$ for $2 \Le i \Le 7$. The definition \eqref{eq: Vh} of $w_h$, with $|\nabla U(w)| \Le M (1 + |w|)$ and $h M \Le \frac14$, bounds $|w_h(x)|$, $|w_h(x) - x|$ and $|x|$:
+\begin{equation}
+\begin{gathered}
+    \max_{2 \Le i \Le 7}\, \norm{\nabla^i w_h(x)} \Le C h , \qquad
+    |w_h(x)| \Le 2|x| + 1 , \\
+    |w_h(x) - x| \Le C h (1 + |x|) , \qquad
+    |x| \Le \frac98\, |w_h(x)| + \frac18 .
+\end{gathered}
+    \label{eq: preimage bounds}
+\end{equation}
+Hence $\norm{\nabla^i V_h(x)} \Le C$ for $2 \Le i \Le 8$. By \eqref{eq: preimage bounds}, $|\nabla V_h(x)| \Le C (1 + |x|)$ and
+\begin{equation}
+    \norm{\nabla^i U(w_h(x)) - \nabla^i U(x)} \Le C h (1 + |x|) , \qquad 1 \Le i \Le 7 , \quad x \in \mathbb R^d ,
+    \label{eq: preimage shift}
+\end{equation}
+which, with $\norm{\nabla w_h(x) - I_d} \Le C h$ and the bound on $\nabla^i w_h$, give the bound on $\nabla^i V_h - \nabla^i U$ in \eqref{eq: Vh bounds}. By \citep[Lemma~11]{ye2026sglm} and $h M^2 \Le \frac m8$,
+\begin{equation*}
+    U(w) - U(0) \Ge \frac m8\, |w|^2 - C , \qquad
+    \frac h4\, |\nabla U(w)|^2 \Le \frac h2\, M^2 (1 + |w|^2) \Le \frac{m}{16}\, |w|^2 + C , \qquad w \in \mathbb R^d ,
+\end{equation*}
+which, at $w = w_h(x)$ and with the bound on $|x|$, give the lower bound on $V_h$ in \eqref{eq: Vh bounds}.
+
+To prove \eqref{eq: midpoint}, we apply Taylor's formula for $V_h$ about $\frac{y + y'}2$ to the order $2$ at the points $\frac{y + y'}2 \pm \frac12 (y' - y)$, which gives \eqref{eq: midpoint} with the constant $\frac1{24} \sup_{x \in \mathbb R^d} \norm{\nabla^3 V_h(x)}$.
+
+To prove \eqref{eq: Vh expansion}, we apply Taylor's formula for $U$ about $w_h(x)$ to the order $2$ at $x = w_h(x) - \frac h2\, \nabla V_h(x)$, with $|\nabla V_h(x)| \Le C (1 + |x|)$ by \eqref{eq: Vh bounds}, and insert the result into \eqref{eq: Vh}:
+\begin{equation}
+\begin{gathered}
+    U(x) = U\bigl( w_h(x) \bigr) - \frac h2\, |\nabla V_h(x)|^2 + \frac{h^2}8\, \nabla^2 U\bigl( w_h(x) \bigr)\bigl[ \nabla V_h(x), \nabla V_h(x) \bigr] + \mathcal O\bigl( h^3 (1 + |x|)^3 \bigr) , \\
+    V_h(x) = U(x) + \frac h4\, |\nabla V_h(x)|^2 - \frac{h^2}8\, \nabla^2 U\bigl( w_h(x) \bigr)\bigl[ \nabla V_h(x), \nabla V_h(x) \bigr] + \mathcal O\bigl( h^3 (1 + |x|)^3 \bigr) .
+\end{gathered}
+    \label{eq: Vh taylor}
+\end{equation}
+Taylor's formula for $\nabla U$ about $x$ to the order $1$ at $w_h(x) = x + \frac h2\, \nabla V_h(x)$, with \eqref{eq: Vh hessian} and the bound on $\nabla V_h - \nabla U$ in \eqref{eq: Vh bounds}, gives
+\begin{equation*}
+    \nabla V_h(x) = \nabla U(x) + \frac h2\, \nabla^2 U(x)\, \nabla U(x) + \mathcal O\bigl( h^2 (1 + |x|)^2 \bigr) ,
+\end{equation*}
+and inserting this expansion and \eqref{eq: preimage shift} with $i = 2$ into the expansion of $V_h(x)$ in \eqref{eq: Vh taylor} gives
+\begin{equation}
+    V_h(x) = U(x) + \frac h4\, |\nabla U(x)|^2 + \frac{h^2}{8}\, \nabla^2 U(x)\bigl[ \nabla U(x), \nabla U(x) \bigr] + \mathcal O\bigl( h^3 (1 + |x|)^4 \bigr) .
+    \label{eq: Vh potential expansion}
+\end{equation}
+By \eqref{eq: Vh hessian} and Taylor's formula for $\Delta U$ about $x$ to the order $1$ at $w_h(x) = x + \frac h2\, \nabla V_h(x)$, with \eqref{eq: Vh bounds},
+\begin{equation*}
+\begin{gathered}
+    \Delta V_h(x) = \Delta U\bigl( w_h(x) \bigr) + \frac h2\, \nabla^2 U\bigl( w_h(x) \bigr) : \nabla^2 U\bigl( w_h(x) \bigr) + \mathcal O(h^2) , \\
+    \Delta U\bigl( w_h(x) \bigr) = \Delta U(x) + \frac h2\, \nabla \Delta U(x) \cdot \nabla U(x) + \mathcal O\bigl( h^2 (1 + |x|)^2 \bigr) ,
+\end{gathered}
+\end{equation*}
+and, by \eqref{eq: preimage shift} with $i = 2$ and since $\Delta |\nabla U|^2 = 2\, \nabla^2 U : \nabla^2 U + 2\, \nabla U \cdot \nabla \Delta U$,
+\begin{equation}
+    \Delta V_h(x) = \Delta U(x) + \frac h4\, \Delta |\nabla U|^2(x) + \mathcal O\bigl( h^2 (1 + |x|)^2 \bigr) .
+    \label{eq: Vh laplacian expansion}
+\end{equation}
+Finally, the bound on $\nabla^2 V_h$ and the bound on $\nabla^i V_h - \nabla^i U$ for $i = 2$ and $i = 4$ in \eqref{eq: Vh bounds} give
+\begin{equation*}
+    \Bigl| \nabla^2 V_h : \nabla^2 V_h + \frac12\, \Delta^2 V_h - \nabla^2 U : \nabla^2 U - \frac12\, \Delta^2 U \Bigr| \Le C h (1 + |x|) ,
+\end{equation*}
+which, with \eqref{eq: Vh potential expansion} and \eqref{eq: Vh laplacian expansion}, gives \eqref{eq: Vh expansion}.
+\end{proof}
+
+\subsection{Ergodicity and semigroup estimates of LM}
+\label{app: lm ergodicity}
+
+Lemma~\ref{lem: lm ergodicity} gives the exponential ergodicity of $\widebar{\mathcal P}_h$ at a rate per unit time independent of $h$ and, as a consequence, a solution $\Phi_h$ of the discrete Poisson equation
+\begin{equation}
+    \Phi_h - \widebar{\mathcal P}_h \Phi_h = F - \widebar\mu_h(F)
+    \label{eq: lm discrete poisson}
+\end{equation}
+with a bound of order $h^{-1}$. The equation \eqref{eq: lm discrete poisson} differs from the discrete Poisson equations of \citep[Sections~3.3 and~4.4]{ye2026sglm} in its semigroup: it uses $\widebar{\mathcal P}_h$ of the discrete Markov chain in \eqref{eq: lm}. We write $F$ and $\Phi_h$, with capital letters, for the function on the right side and the solution of \eqref{eq: lm discrete poisson}, to distinguish them from the test function $f$ and the solutions $\phi_0$ of \eqref{eq: poisson} and $\tilde\phi_h$ of \eqref{eq: modified poisson}. For a measurable function $F$ on $\mathbb R^d$, let
+\begin{equation}
+    \norm{F}_{\mathrm w} := \sup_{y \in \mathbb R^d} \frac{|F(y)|}{1 + |y|^6} .
+    \label{eq: weighted norm}
+\end{equation}
+
+\begin{lemma}
+\label{lem: lm ergodicity}
+Under Assumption~\ref{ass: U}, there is $\gamma > 0$, depending only on $m$, $M$, $R$ and $d$, such that for every $h \in (0,h_0]$, the one-step operator $\widebar{\mathcal P}_h$ of LM in \eqref{eq: one step operators}, its invariant distribution $\widebar\mu_h$ and every measurable $F$ with $\norm{F}_{\mathrm w} < \infty$ in the norm \eqref{eq: weighted norm} satisfy, for every $n \Ge 0$ and every $y \in \mathbb R^d$,
+\begin{equation}
+    \bigl| (\widebar{\mathcal P}_h^n F)(y) - \widebar\mu_h(F) \bigr| \Le C e^{-\gamma n h}\, \norm{F}_{\mathrm w} \bigl( 1 + |y|^6 \bigr) .
+    \label{eq: lm ergodicity}
+\end{equation}
+Consequently, $\Phi_h := \sum_{n \Ge 0} (\widebar{\mathcal P}_h^n F - \widebar\mu_h(F))$ solves \eqref{eq: lm discrete poisson} and satisfies
+\begin{equation}
+    |\Phi_h(y)| \Le \frac Ch\, \norm{F}_{\mathrm w} \bigl( 1 + |y|^6 \bigr) , \qquad y \in \mathbb R^d .
+    \label{eq: lm poisson}
+\end{equation}
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem: lm ergodicity}]
+The proof applies Harris's ergodic theorem to the transition $\widebar{\mathcal P}_{Jh}^*$ with $J := \lceil 1/h \rceil$, so that $1 \Le Jh \Le 2$, and sums the resulting bound \eqref{eq: lm ergodicity} over $n$ for \eqref{eq: lm poisson}. By \eqref{eq: lyapunov} for the moment of order $6$, with $g = \nabla U$, iterating $J$ steps gives the drift condition \citep[Assumption~1]{hairer2008yet}
+\begin{equation}
+    \bigl( \widebar{\mathcal P}_h |\cdot|^6 \bigr)(y) \Le \Bigl( 1 - \frac{3m}{16}\, h \Bigr) |y|^6 + C h \quad \Longrightarrow \quad \bigl( \widebar{\mathcal P}_h^J |\cdot|^6 \bigr)(y) \Le e^{-\frac{3m}{16}}\, |y|^6 + C_0 ,
+    \label{eq: lm skeleton drift}
+\end{equation}
+with $C_0 > 0$ depending only on $m$, $M$, $R$ and $d$, and, iterating the first inequality $i \Le J$ times, the bound
+\begin{equation}
+    \bigl( \widebar{\mathcal P}_h^i ( 1 + |\cdot|^6 ) \bigr)(y) \Le (1 + C_0) \bigl( 1 + |y|^6 \bigr) , \qquad 0 \Le i \Le J .
+    \label{eq: lm moment bound}
+\end{equation}
+
+We verify the minorization \citep[Assumption~2]{hairer2008yet} for $\widebar{\mathcal P}_{Jh}^*$ on the level set $\{ |y| \Le R_0 \}$, where
+\begin{equation}
+    R_0^6 := \frac{4 C_0}{1 - e^{-3m/16}} .
+    \label{eq: lm level}
+\end{equation}
+The minorization requires a lower bound on the transition density $\widebar{\mathcal P}_{Jh}^*(y_0, y_J)$ of $J$ steps of LM, the density at $y_J$ of the law after $J$ steps from the initial state $Y_0 = y_0$, uniformly for $|y_0|, |y_J| \Le R_0$. By the Markov property, this transition density is the integral of the product of the transition densities \eqref{eq: lm density} of the $J$ steps over the states $y_1, \dots, y_{J-1}$:
+\begin{equation}
+    \widebar{\mathcal P}_{Jh}^*(y_0, y_J) = \int_{(\mathbb R^d)^{J-1}} \prod_{k=0}^{J-1} \widebar{\mathcal P}_h^*(y_k, y_{k+1})\, \D y_1 \cdots \D y_{J-1} .
+    \label{eq: lm skeleton density}
+\end{equation}
+Note that $I_d + \frac h2\, \nabla^2 V_h(x) \succeq (1 + \frac h2 M)^{-1} I_d \succeq e^{-hM/2}\, I_d$ by \eqref{eq: Vh hessian}. Then \eqref{eq: lm density factor}--\eqref{eq: midpoint} give
+\begin{equation}
+    \Lambda_h(x) \Ge e^{-C h (1 + |x|^2)} , \quad
+    \biggl| \sum_{k=0}^{J-1} (y_{k+1} - y_k) \cdot \nabla V_h\Bigl( \frac{y_k + y_{k+1}}2 \Bigr) - V_h(y_J) + V_h(y_0) \biggr| \Le C \sum_{k=0}^{J-1} |y_{k+1} - y_k|^3 .
+    \label{eq: lm product factors}
+\end{equation}
+With the Brownian motion $(B_t)_{t \Ge 0}$ of \eqref{eq: overdamped langevin}, fix $R_1 > 0$, depending only on $d$, such that
+\begin{equation}
+    \mathbb P\Bigl( 2\sqrt2 \sup_{0 \Le t \Le 2} |B_t| \Ge R_1 \Bigr) \Le \frac14 ,
+    \label{eq: lm bridge radius}
+\end{equation}
+and define
+\begin{equation*}
+    \Omega_1 := \biggl\{ (y_1, \dots, y_{J-1}) \in (\mathbb R^d)^{J-1} : \max_{1 \Le k \Le J-1} |y_k| \Le R_0 + R_1 ,\ \sum_{k=0}^{J-1} |y_{k+1} - y_k|^3 \Le 1 \biggr\} .
+\end{equation*}
+On $\Omega_1$, \eqref{eq: lm density}, \eqref{eq: lm product factors}, $|V_h(y_J) - V_h(y_0)| \Le C (1 + R_0^2)$ by the bound on $\nabla V_h$ in \eqref{eq: Vh bounds}, and $Jh \Le 2$ give
+\begin{equation}
+    \prod_{k=0}^{J-1} \widebar{\mathcal P}_h^*(y_k, y_{k+1}) \Ge \alpha_1 \prod_{k=0}^{J-1} (4\pi h)^{-\frac d2} e^{-\frac{|y_{k+1} - y_k|^2}{4h}} ,
+    \label{eq: lm product bound}
+\end{equation}
+with $\alpha_1 > 0$ depending only on $m$, $M$, $R$ and $d$.
+As a function of $(y_1, \dots, y_{J-1})$, the product of Gaussian densities on the right side of \eqref{eq: lm product bound} is proportional to the joint density of $(y_0 + \sqrt2\, B_{kh})_{1 \Le k \Le J-1}$ conditioned on $y_0 + \sqrt2\, B_{Jh} = y_J$. Since $(B_t - \frac{t}{Jh}\, B_{Jh})_{0 \Le t \Le Jh}$ is independent of $B_{Jh}$, this conditional law is the law of
+\begin{equation*}
+    y_0 + \frac kJ\, (y_J - y_0) + \sqrt2\, \Bigl( B_{kh} - \frac kJ\, B_{Jh} \Bigr) , \qquad 1 \Le k \Le J-1 .
+\end{equation*}
+We write $\mathbb P_{y_0, y_J}$ and $\mathbb E_{y_0, y_J}$ for the probability and the expectation under this conditional law of $(y_1, \dots, y_{J-1})$. Since $|y_0|, |y_J| \Le R_0$ and $\sup_{t \Le Jh} |B_t - \frac{t}{Jh} B_{Jh}| \Le 2 \sup_{t \Le 2} |B_t|$, \eqref{eq: lm bridge radius} gives
+\begin{equation}
+    \mathbb P_{y_0, y_J}\Bigl( \max_{1 \Le k \Le J-1} |y_k| > R_0 + R_1 \Bigr) \Le \frac14 .
+    \label{eq: lm bridge max}
+\end{equation}
+Under $\mathbb P_{y_0, y_J}$, the increment $y_{k+1} - y_k$, $0 \Le k \Le J-1$, has the law of $\frac1J (y_J - y_0) + \sqrt2\, (B_{(k+1)h} - B_{kh} - \frac1J\, B_{Jh})$, and $\mathbb E[(B_{(k+1)h} - B_{kh} - \frac1J\, B_{Jh})^{\otimes 2}] = (1 - \frac1J)\, h I_d$. Markov's inequality and this identity give
+\begin{equation}
+\begin{aligned}
+    & \mathbb P_{y_0, y_J}\biggl( \sum_{k=0}^{J-1} |y_{k+1} - y_k|^3 > 1 \biggr) \Le \mathbb E_{y_0, y_J} \sum_{k=0}^{J-1} |y_{k+1} - y_k|^3 \\
+    & \quad \Le 4 \sum_{k=0}^{J-1} \biggl( \frac{|y_J - y_0|^3}{J^3} + 2^{\frac32}\, \mathbb E \Bigl| B_{(k+1)h} - B_{kh} - \frac1J\, B_{Jh} \Bigr|^3 \biggr) \Le C \bigl( R_0^3 h^2 + h^{\frac12} \bigr) \Le \frac14
+\end{aligned}
+    \label{eq: lm bridge increments}
+\end{equation}
+for $h_0$ small enough. By \eqref{eq: lm bridge max} and \eqref{eq: lm bridge increments}, $\mathbb P_{y_0, y_J}(\Omega_1) \Ge \frac12$. The product of Gaussian densities in \eqref{eq: lm product bound} integrates over $\Omega_1$ to $(4\pi Jh)^{-\frac d2} e^{-|y_J - y_0|^2/(4Jh)}\, \mathbb P_{y_0, y_J}(\Omega_1)$, so that \eqref{eq: lm skeleton density} with the integral restricted to $\Omega_1$, $\mathbb P_{y_0, y_J}(\Omega_1) \Ge \frac12$, $1 \Le Jh \Le 2$ and $|y_J - y_0| \Le 2R_0$ give
+\begin{equation}
+    \widebar{\mathcal P}_{Jh}^*(y_0, y_J) \Ge \frac{\alpha_1}{2}\, (4\pi J h)^{-\frac d2} e^{-\frac{|y_J - y_0|^2}{4Jh}} \Ge \alpha_2 ,
+    \label{eq: lm minorization}
+\end{equation}
+where $\alpha_2$ is defined as
+\begin{equation*}
+    \alpha_2 := \frac{\alpha_1}{2}\, (8\pi)^{-\frac d2} e^{-R_0^2} > 0 .
+\end{equation*}
+By \eqref{eq: lm minorization}, the minorization \citep[Assumption~2]{hairer2008yet} holds with the uniform distribution on $\{ |y| \Le R_0 \}$: for $|y_0| \Le R_0$ and $y_J \in \mathbb R^d$,
+\begin{equation}
+    \widebar{\mathcal P}_{Jh}^*(y_0, y_J) \Ge \frac{\alpha\, \mathbf 1_{\{|y_J| \Le R_0\}}}{\mathrm{Leb}(\{ |y| \Le R_0 \})} ,
+    \label{eq: lm minorization uniform}
+\end{equation}
+where $\alpha$ is defined as
+\begin{equation}
+    \alpha := \min\Bigl\{ \frac12 ,\ \alpha_2\, \mathrm{Leb}\bigl( \{ |y| \Le R_0 \} \bigr) \Bigr\} .
+    \label{eq: lm minorization constant}
+\end{equation}
+
+Harris's ergodic theorem in the form of \citep[Theorem~1.3]{hairer2008yet} applies to the transition $\widebar{\mathcal P}_{Jh}^*$ with the Lyapunov function $|x|^6$, the drift condition \eqref{eq: lm skeleton drift} and the minorization \eqref{eq: lm minorization uniform} on the level set $\{ |y| \Le R_0 \}$, with $\alpha$ of \eqref{eq: lm minorization constant}, since $R_0^6 > 2C_0/(1 - e^{-3m/16})$ by \eqref{eq: lm level}. The theorem gives $\bar\beta > 0$ and $\bar\alpha \in (0,1)$, depending only on $m$, $M$, $R$ and $d$ through $e^{-3m/16}$, $C_0$, $R_0$ and $\alpha$, such that
+\begin{equation}
+    \int_{\mathbb R^d} \bigl( 1 + \bar\beta |x|^6 \bigr)\, \bigl| \widebar{\mathcal P}_{Jh}^* \mu_1 - \widebar{\mathcal P}_{Jh}^* \mu_2 \bigr|(\D x) \Le \bar\alpha \int_{\mathbb R^d} \bigl( 1 + \bar\beta |x|^6 \bigr)\, |\mu_1 - \mu_2|(\D x)
+    \label{eq: lm contraction}
+\end{equation}
+for distributions $\mu_1$ and $\mu_2$ on $\mathbb R^d$. Since $|F(x)| \Le \norm{F}_{\mathrm w} \max\{1, \bar\beta^{-1}\} (1 + \bar\beta |x|^6)$ for $x \in \mathbb R^d$, \eqref{eq: lm contraction} applied $n$ times to the point mass at $y$ and to the invariant distribution $\widebar\mu_h$, with $\widebar\mu_h(|x|^6) \Le C$, gives
+\begin{equation}
+    \bigl| (\widebar{\mathcal P}_h^{nJ} F)(y) - \widebar\mu_h(F) \bigr| \Le C \bar\alpha^{\,n}\, \norm{F}_{\mathrm w} \bigl( 1 + |y|^6 \bigr) , \qquad n \Ge 0 .
+    \label{eq: lm skeleton bound}
+\end{equation}
+
+Every integer $n \Ge 0$ can be written as $n = qJ + k$ with $q \Ge 0$ and $0 \Le k < J$, and then $q \Ge \frac{nh}2 - 1$ since $Jh \Le 2$. By \eqref{eq: lm moment bound}, $\norm{\widebar{\mathcal P}_h^k F}_{\mathrm w} \Le (1 + C_0) \norm{F}_{\mathrm w}$, and $\widebar\mu_h(\widebar{\mathcal P}_h^k F) = \widebar\mu_h(F)$ by the invariance of $\widebar\mu_h$. Hence \eqref{eq: lm skeleton bound} with $q$ in place of $n$ and $\widebar{\mathcal P}_h^k F$ in place of $F$ gives \eqref{eq: lm ergodicity} with $\gamma := \frac12 |\log \bar\alpha|$.
+
+To prove \eqref{eq: lm poisson} and that $\Phi_h$ solves \eqref{eq: lm discrete poisson}, let $h_0$ also satisfy $\gamma h_0 \Le 1$, so that $\sum_{n \Ge 0} e^{-\gamma n h} \Le \frac{2}{\gamma h}$. By \eqref{eq: lm ergodicity}, the series defining $\Phi_h$ converges absolutely and satisfies \eqref{eq: lm poisson}, and dominated convergence with \eqref{eq: lm moment bound} for $i = 1$ gives \eqref{eq: lm discrete poisson}:
+\begin{equation*}
+    \widebar{\mathcal P}_h \Phi_h = \sum_{n \Ge 1} \bigl( \widebar{\mathcal P}_h^n F - \widebar\mu_h(F) \bigr) = \Phi_h - \bigl( F - \widebar\mu_h(F) \bigr) .
+\end{equation*}
+\end{proof}
+
+Lemma~\ref{lem: lm semigroup} below derives the semigroup estimates of $\widebar{\mathcal P}_h$ on functions $F$ with $\norm{F}_{\mathrm w} < \infty$.
+
+\begin{lemma}
+\label{lem: lm semigroup}
+Under Assumption~\ref{ass: U}, let $h \in (0,h_0]$, and let $F$ be measurable with $\norm{F}_{\mathrm w} < \infty$ for the norm \eqref{eq: weighted norm}. Then the one-step operator $\widebar{\mathcal P}_h$ of LM in \eqref{eq: one step operators} satisfies $\widebar{\mathcal P}_h F \in C^3(\mathbb R^d)$ and
+\begin{equation}
+    \bigl\| \nabla^j (\widebar{\mathcal P}_h F)(y) \bigr\| \Le C h^{-\frac j2}\, \norm{F}_{\mathrm w} (1 + |y|)^6 , \qquad j = 1, 2, 3 , \qquad y \in \mathbb R^d .
+    \label{eq: lm semigroup}
+\end{equation}
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem: lm semigroup}]
+To prove \eqref{eq: lm semigroup}, we bound the derivatives in $y$ of $\widebar{\mathcal P}_h^*(y, y')$ and differentiate
+\begin{equation}
+    (\widebar{\mathcal P}_h F)(y) = \int_{\mathbb R^d} F(y')\, \widebar{\mathcal P}_h^*(y, y')\, \D y'
+    \label{eq: lm semigroup integral}
+\end{equation}
+under the integral. Fix $y' \in \mathbb R^d$. By \eqref{eq: lm density}, \eqref{eq: lm density factor} and \eqref{eq: preimage midpoint},
+\begin{equation}
+    \widebar{\mathcal P}_h^*(y, y') = (4\pi h)^{-\frac d2} \det\Bigl( I_d + \frac h2\, \nabla^2 V_h\Bigl( \frac{y + y'}2 \Bigr) \Bigr) \exp\Bigl( -\frac1h\, \Bigl| w_h\Bigl( \frac{y + y'}2 \Bigr) - y \Bigr|^2 \Bigr) .
+    \label{eq: lm semigroup kernel}
+\end{equation}
+With $y'$ fixed, the vector in the exponent of \eqref{eq: lm semigroup kernel} is the function of $y$
+\begin{equation*}
+    \mathcal Q_h(y) := w_h\Bigl( \frac{y + y'}2 \Bigr) - y , \qquad y \in \mathbb R^d .
+\end{equation*}
+At the state $y' = y + \widebar D_0$ after the LM step from the initial state $Y_0 = y$, \eqref{eq: preimage midpoint} and \eqref{eq: lm midpoint step} give
+\begin{equation}
+    \mathcal Q_h(y) = \sqrt{\frac h2}\, \chi_0 .
+    \label{eq: lm semigroup scale}
+\end{equation}
+
+By \eqref{eq: Vh spectrum} and \eqref{eq: preimage bounds}, the derivatives of $\mathcal Q_h(y)$ with respect to $y$ satisfy
+\begin{equation}
+    \bigl\| \nabla \mathcal Q_h(y) \bigr\| \Le 2 , \qquad
+    \bigl\| \nabla^i \mathcal Q_h(y) \bigr\| \Le C h , \quad i = 2, 3, 4 .
+    \label{eq: lm semigroup derivatives}
+\end{equation}
+Since $(\nabla w_h)(\frac{y + y'}2) = 2 (I_d + \nabla \mathcal Q_h(y))$, \eqref{eq: Vh spectrum} and \eqref{eq: lm semigroup derivatives} give
+\begin{equation}
+\begin{gathered}
+    \det\Bigl( I_d + \frac h2\, \nabla^2 V_h\Bigl( \frac{y + y'}2 \Bigr) \Bigr) = 2^d \det\bigl( I_d + \nabla \mathcal Q_h(y) \bigr) \Ge \Bigl( \frac89 \Bigr)^d , \\
+    \bigl\| \nabla^j \det\bigl( I_d + \nabla \mathcal Q_h(y) \bigr) \bigr\| \Le C \det\bigl( I_d + \nabla \mathcal Q_h(y) \bigr) , \qquad j = 1, 2, 3 .
+\end{gathered}
+    \label{eq: lm semigroup det}
+\end{equation}
+The Leibniz rule for the product \eqref{eq: lm semigroup kernel}, with \eqref{eq: lm semigroup det} for its determinant and the chain rule for $\exp(-\frac1h\, |\mathcal Q_h(y)|^2)$, gives, for $j = 1, 2, 3$,
+\begin{equation}
+    \bigl\| \nabla^j \widebar{\mathcal P}_h^*(y, y') \bigr\| \Le C\, \widebar{\mathcal P}_h^*(y, y') \sum_{\ell=0}^{j}\, \sum_{i_1 + \dots + i_q = \ell}\, \prod_{k=1}^{q} \frac1h\, \bigl\| \nabla^{i_k} |\mathcal Q_h(y)|^2 \bigr\| ,
+    \label{eq: lm semigroup leibniz}
+\end{equation}
+where the inner sum runs over the partitions of the $\ell$ directions of differentiation into blocks of sizes $i_1, \dots, i_q$, and the empty product for $\ell = 0$ is $1$.
+By the Leibniz rule and \eqref{eq: lm semigroup derivatives},
+\begin{equation*}
+    \frac1h\, \bigl\| \nabla |\mathcal Q_h(y)|^2 \bigr\| \Le \frac4h\, |\mathcal Q_h(y)| , \quad
+    \frac1h\, \bigl\| \nabla^2 |\mathcal Q_h(y)|^2 \bigr\| \Le \frac8h + C\, |\mathcal Q_h(y)| , \quad
+    \frac1h\, \bigl\| \nabla^3 |\mathcal Q_h(y)|^2 \bigr\| \Le C + C\, |\mathcal Q_h(y)| ,
+\end{equation*}
+so that, for $h \Le 1$ and $i = 1, 2, 3$,
+\begin{equation}
+    \frac1h\, \bigl\| \nabla^i |\mathcal Q_h(y)|^2 \bigr\| \Le C h^{-\frac i2} \bigl( 1 + h^{-\frac12}\, |\mathcal Q_h(y)| \bigr)^i .
+    \label{eq: lm semigroup blocks}
+\end{equation}
+In each product of \eqref{eq: lm semigroup leibniz}, the sizes $i_k$ add up to $\ell \Le j$, so that \eqref{eq: lm semigroup blocks} and $h \Le 1$ give, for $j = 1, 2, 3$,
+\begin{equation}
+    \bigl\| \nabla^j \widebar{\mathcal P}_h^*(y, y') \bigr\| \Le C h^{-\frac j2} \bigl( 1 + h^{-\frac12}\, |\mathcal Q_h(y)| \bigr)^j\, \widebar{\mathcal P}_h^*(y, y') .
+    \label{eq: lm kernel derivatives}
+\end{equation}
+Since \eqref{eq: preimage midpoint}, \eqref{eq: Vh hessian}, \eqref{eq: preimage bounds} and $hM \Le \frac14$ give $|\mathcal Q_h(y)| \Ge \frac38\, |y' - y| - \frac14\, (1 + |y|)$, the right side of \eqref{eq: lm kernel derivatives} is bounded by a Gaussian function of $y'$ uniformly for $y$ in bounded sets, so that dominated convergence allows differentiating \eqref{eq: lm semigroup integral} under the integral. Since $\widebar{\mathcal P}_h^*(y, \cdot)$ is the law of the state $y + \widebar D_0$ after the LM step, \eqref{eq: lm kernel derivatives}, \eqref{eq: lm semigroup scale} and \eqref{eq: lm step bound} give, for $j = 1, 2, 3$,
+\begin{equation*}
+    \int_{\mathbb R^d} |F(y')|\, \bigl\| \nabla^j \widebar{\mathcal P}_h^*(y, y') \bigr\|\, \D y' \Le C h^{-\frac j2}\, \norm{F}_{\mathrm w}\, \mathbb E\Bigl[ (1 + |\chi_0|)^3 \bigl( 1 + |y + \widebar D_0|^6 \bigr) \Bigr] \Le C h^{-\frac j2}\, \norm{F}_{\mathrm w} (1 + |y|)^6 ,
+\end{equation*}
+which gives $\widebar{\mathcal P}_h F \in C^3(\mathbb R^d)$ and \eqref{eq: lm semigroup}.
+\end{proof}
+
+\subsection{One step of NC-SGLM against one step of LM}
+\label{app: one step comparison}
+
+We compare NC-SGLM with LM through the one-step operators $\mathcal P_h$ and $\widebar{\mathcal P}_h$ of \eqref{eq: one step operators}, on test functions whose derivatives of orders $2$ and $3$ grow at most polynomially.
+
+\begin{lemma}
+\label{lem: one step comparison}
+Under Assumptions~\ref{ass: U} and \ref{ass: g}, let $h \in (0,h_0]$ and $P \Ge 2$, and let $K \Ge 0$ and $G \in C^3(\mathbb R^d)$ satisfy $\norm{\nabla^2 G(x)} + \norm{\nabla^3 G(x)} \Le K (1 + |x|)^6$ for $x \in \mathbb R^d$. Then the one-step operators $\mathcal P_h$ and $\widebar{\mathcal P}_h$ of \eqref{eq: one step operators} satisfy
+\begin{equation}
+    \bigl| (\mathcal P_h G)(y) - (\widebar{\mathcal P}_h G)(y) \bigr| \Le C K\, \frac{h^3}{P}\, (1 + |y|)^{10} , \qquad y \in \mathbb R^d .
+    \label{eq: one step comparison}
+\end{equation}
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem: one step comparison}]
+Fix the initial state $Y_0 = y$. With the SGLM displacement $D_0$ and the noise correction $\zeta_0$ of \eqref{eq: step split} and the LM step $\widebar D_0$ of \eqref{eq: lm step}, the state $Y_1$ after one step of NC-SGLM reads
+\begin{equation}
+    Y_1 = Y_0 + D_0 + \zeta_0 = Y_0 + \widebar D_0 + \hat \zeta_0 , \qquad \hat\zeta_0 := -h \bigl( \hat g_P(Z_0;\bm\xi_0) - \nabla U(Z_0) \bigr) + \zeta_0 ,
+    \label{eq: comparison difference}
+\end{equation}
+where $\hat\zeta_0$ is the difference between the states after one step of NC-SGLM and of LM, and the second equality follows from $D_0 - \widebar D_0 = -h \bigl( \hat g_P(Z_0;\bm\xi_0) - \nabla U(Z_0) \bigr)$ in \eqref{eq: lm step}.
+
+For $x \in \mathbb R^d$, the batch noise $\hat g_P(x;\bm\xi) - \nabla U(x)$ is the mean of the $P$ independent vectors $g(x;\xi^{(p)}) - \nabla U(x)$, which have mean $0$ and satisfy $\mathbb E_\xi |g(x;\xi) - \nabla U(x)|^q \Le C (1 + |x|)^q$ for $q = 2, 4$ by \eqref{eq: g bounds} and $|\nabla U(x)| \Le M(1 + |x|)$. In the expansion of $|\sum_{p=1}^P (g(x;\xi^{(p)}) - \nabla U(x))|^4$, the terms in which some index $p$ occurs in only $1$ of the $4$ factors have mean $0$, and the other terms, at most $3P^2$ in number, give
+\begin{equation}
+    \mathbb E_{\bm\xi}\bigl[ |\hat g_P(x;\bm\xi) - \nabla U(x)|^4 \bigr] \Le \frac{C}{P^2}\, (1 + |x|)^4 .
+    \label{eq: batch noise moment}
+\end{equation}
+
+For $x, x' \in \mathbb R^d$, the difference of the batch noise at $x'$ and at $x$ is the mean of the $P$ independent vectors $g(x';\xi^{(p)}) - g(x;\xi^{(p)}) - \nabla U(x') + \nabla U(x)$ of mean $0$, so that its moment of order $2$ is at most $\frac1P\, \mathbb E_\xi |g(x';\xi) - g(x;\xi)|^2$. Since $g(x';\xi) - g(x;\xi) = \int_0^1 \nabla g\bigl( x + s(x' - x);\xi \bigr) (x' - x)\, \D s$, Jensen's inequality over $s$ and the bound on $\nabla g$ in \eqref{eq: g bounds} give
+\begin{equation}
+    \mathbb E_{\bm\xi}\Bigl[ \bigl| \bigl( \hat g_P(x';\bm\xi) - \nabla U(x') \bigr) - \bigl( \hat g_P(x;\bm\xi) - \nabla U(x) \bigr) \bigr|^2 \Bigr] \Le \frac{M^2}{P}\, |x' - x|^2 , \qquad x, x' \in \mathbb R^d .
+    \label{eq: batch noise}
+\end{equation}
+
+Since $\bm\xi_0$ is independent of $\chi_0$, \eqref{eq: batch noise moment} with $x = Z_0$ holds given $\chi_0$. H\"older's inequality between the moments of orders $4$ and $14$ of the batch noise, with the moment of order $14$ bounded by \eqref{eq: batch moments}, and the bound $|\zeta_0| \Le h\, \norm{\hat{\mathcal C}_P(Y_0;\bm\xi_0)}^{1/2} |\chi_0|$ of \eqref{eq: correction size} with \eqref{eq: covariance approximation bound} give
+\begin{equation}
+    \mathbb E|\hat\zeta_0|^4 \Le \frac{C h^4}{P^2}\, (1 + |Y_0|)^4 , \qquad
+    \mathbb E|\hat\zeta_0|^9 \Le \frac{C h^9}{P}\, (1 + |Y_0|)^9 .
+    \label{eq: comparison moments}
+\end{equation}
+Taylor's formula for $G$ about $Y_0 + \widebar D_0$ to the order $2$ gives
+\begin{equation}
+    \mathbb E\bigl[ G(Y_1) - G(Y_0 + \widebar D_0) \bigr] = \mathbb E\bigl[ \nabla G(Y_0 + \widebar D_0) \cdot \hat\zeta_0 \bigr] + \frac12\, \mathbb E\bigl[ \nabla^2 G(Y_0 + \widebar D_0) : \hat\zeta_0^{\otimes 2} \bigr] + \mathbb E\bigl[ \varrho_3^{Y_1} \bigr] ,
+    \label{eq: comparison taylor}
+\end{equation}
+where the remainder $\varrho_3^{Y_1}$ satisfies, by $\norm{\nabla^3 G(x)} \Le K (1 + |x|)^6$, H\"older's inequality, \eqref{eq: comparison moments} and \eqref{eq: lm step bound},
+\begin{equation}
+    |\varrho_3^{Y_1}| \Le C K \Bigl( \bigl( 1 + |Y_0 + \widebar D_0| \bigr)^6 |\hat\zeta_0|^3 + |\hat\zeta_0|^9 \Bigr) , \qquad
+    \mathbb E|\varrho_3^{Y_1}| \Le C K \frac{h^3}{P} (1 + |Y_0|)^9 .
+    \label{eq: comparison remainder}
+\end{equation}
+
+Since $\widebar D_0$ is a function of $\chi_0$ and the batch noise has mean $0$ given $\chi_0$, \eqref{eq: comparison difference} gives
+\begin{equation}
+    \mathbb E\bigl[ \nabla G(Y_0 + \widebar D_0) \cdot \hat\zeta_0 \bigr] = \mathbb E\bigl[ \nabla G(Y_0 + \widebar D_0) \cdot \zeta_0 \bigr] .
+    \label{eq: comparison gradient mean}
+\end{equation}
+For $\psi \in C^1(\mathbb R^d)$ such that $\psi$ and $\nabla \psi$ grow at most polynomially, Gaussian integration by parts in $\chi_0$ and the Jacobian of $\widebar D_0$ in $\chi_0$ read
+\begin{equation}
+    \mathbb E\bigl[ \chi_0\, \psi(\chi_0) \bigr] = \mathbb E\bigl[ \nabla \psi(\chi_0) \bigr] , \qquad
+    \nabla_{\chi_0} \widebar D_0 = \sqrt{2h}\, I_d - h \sqrt{\frac h2}\, \nabla^2 U(Z_0) .
+    \label{eq: gaussian ibp}
+\end{equation}
+Since $\mathcal S_h\bigl( \hat{\mathcal C}_P(Y_0;\bm\xi_0) \bigr)$ is independent of $\chi_0$, \eqref{eq: gaussian ibp} gives
+\begin{equation}
+\begin{aligned}
+    \mathbb E\bigl[ \nabla G(Y_0 + \widebar D_0) \cdot \zeta_0 \bigr] & = \sqrt{2h}\, \mathbb E\Bigl[ \nabla G(Y_0 + \widebar D_0) \cdot \Bigl( \mathbb E\bigl[ \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_0;\bm\xi_0) \bigr) \bigr] - I_d \Bigr) \chi_0 \Bigr] \\
+    & = 2h\, \mathbb E\bigl[ \nabla^2 G(Y_0 + \widebar D_0) \bigr] : \Bigl( \mathbb E\bigl[ \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_0;\bm\xi_0) \bigr) \bigr] - I_d \Bigr) \\
+    & \quad - h^2\, \mathbb E\Bigl[ \mathrm{Tr}\Bigl[ \Bigl( \mathbb E\bigl[ \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_0;\bm\xi_0) \bigr) \bigr] - I_d \Bigr)\, \nabla^2 G(Y_0 + \widebar D_0)\, \nabla^2 U(Z_0) \Bigr] \Bigr] .
+\end{aligned}
+    \label{eq: zeta gradient term}
+\end{equation}
+By \eqref{eq: factor bounds}, the mean in \eqref{eq: covariance approximation} and \eqref{eq: covariance approximation bound},
+\begin{equation*}
+    \Bigl\| \mathbb E\bigl[ \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_0;\bm\xi_0) \bigr) \bigr] - I_d + \frac{h}{4P}\, \mathcal C(Y_0) \Bigr\| \Le \frac{C h^2}{P^2}\, (1 + |Y_0|)^4 , \qquad
+    \Bigl\| \mathbb E\bigl[ \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_0;\bm\xi_0) \bigr) \bigr] - I_d \Bigr\| \Le \frac{C h}{P}\, (1 + |Y_0|)^2 ,
+\end{equation*}
+so that \eqref{eq: zeta gradient term}, the bound on $\nabla^2 G$ and \eqref{eq: lm step bound} give
+\begin{equation}
+    \Bigl| \mathbb E\bigl[ \nabla G(Y_0 + \widebar D_0) \cdot \zeta_0 \bigr] + \frac{h^2}{2P}\, \mathbb E\bigl[ \nabla^2 G(Y_0 + \widebar D_0) \bigr] : \mathcal C(Y_0) \Bigr| \Le C K \frac{h^3}{P} (1 + |Y_0|)^{10} .
+    \label{eq: comparison gradient}
+\end{equation}
+
+By \eqref{eq: comparison difference}, the term of \eqref{eq: comparison taylor} quadratic in $\hat\zeta_0$ is the expectation of
+\begin{equation}
+    \frac12\, \nabla^2 G(Y_0 + \widebar D_0) : \hat\zeta_0^{\otimes 2} = \mathcal T_1 + \mathcal T_2 + \mathcal T_3 ,
+    \label{eq: comparison hessian split}
+\end{equation}
+where the three terms are defined as
+\begin{equation}
+\begin{gathered}
+    \mathcal T_1 := \frac{h^2}{2}\, \nabla^2 G(Y_0 + \widebar D_0) : \bigl( \hat g_P(Z_0;\bm\xi_0) - \nabla U(Z_0) \bigr)^{\otimes 2} , \qquad
+    \mathcal T_2 := \frac12\, \nabla^2 G(Y_0 + \widebar D_0) : \zeta_0^{\otimes 2} , \\
+    \mathcal T_3 := -h\, \nabla^2 G(Y_0 + \widebar D_0)\bigl[ \hat g_P(Z_0;\bm\xi_0) - \nabla U(Z_0),\, \zeta_0 \bigr] .
+\end{gathered}
+    \label{eq: comparison hessian terms}
+\end{equation}
+Since the batch noise has the covariance $\mathcal C(Z_0)/P$ given $\chi_0$ by \eqref{eq: batch covariance} at $x = Z_0$, \eqref{eq: comparison hessian terms} gives
+\begin{equation}
+    \mathbb E[\mathcal T_1] = \frac{h^2}{2P}\, \mathbb E\bigl[ \nabla^2 G(Y_0 + \widebar D_0) : \mathcal C(Z_0) \bigr] .
+    \label{eq: comparison batch square}
+\end{equation}
+The bound on $\nabla^2 G$ with \eqref{eq: lm step bound}, the bound $|\zeta_0| \Le \frac h2 \sqrt{2h}\, \norm{\hat{\mathcal C}_P(Y_0;\bm\xi_0)}\, |\chi_0|$ of \eqref{eq: correction size} and \eqref{eq: covariance approximation bound} with $r = 2$ give
+\begin{equation}
+    \bigl| \mathbb E[\mathcal T_2] \bigr| \Le C K \frac{h^3}{P^2} (1 + |Y_0|)^{10} .
+    \label{eq: zeta square}
+\end{equation}
+
+In $\mathcal T_3$, we split the batch noise at $Z_0$ into the batch noise at $Y_0$, which is independent of $\chi_0$, and the difference of the batch noise at $Z_0$ and at $Y_0$, bounded in \eqref{eq: batch noise}:
+\begin{equation}
+    \mathcal T_3 = \mathcal T_{3,a} + \mathcal T_{3,b} ,
+    \label{eq: cross split}
+\end{equation}
+where $\mathcal T_{3,a}$ and $\mathcal T_{3,b}$ are defined as
+\begin{equation}
+\begin{aligned}
+    \mathcal T_{3,a} & := -h\, \nabla^2 G(Y_0 + \widebar D_0)\bigl[ \hat g_P(Y_0;\bm\xi_0) - \nabla U(Y_0),\, \zeta_0 \bigr] , \\
+    \mathcal T_{3,b} & := -h\, \nabla^2 G(Y_0 + \widebar D_0)\bigl[ \hat g_P(Z_0;\bm\xi_0) - \nabla U(Z_0) - \hat g_P(Y_0;\bm\xi_0) + \nabla U(Y_0),\, \zeta_0 \bigr] .
+\end{aligned}
+    \label{eq: cross terms}
+\end{equation}
+For $\mathcal T_{3,a}$ of \eqref{eq: cross terms}, \eqref{eq: gaussian ibp} given $\bm\xi_0$ replaces the factor $\chi_0$ of $\zeta_0$ by the derivative of $\nabla^2 G(Y_0 + \widebar D_0)$ in $\chi_0$. The bound on $\nabla^3 G$ with \eqref{eq: lm step bound}, the Jacobian of $\widebar D_0$ in \eqref{eq: gaussian ibp} and \eqref{eq: factor bounds} then give
+\begin{equation*}
+    \bigl| \mathbb E[\mathcal T_{3,a}] \bigr| \Le C K h^3 (1 + |Y_0|)^6\, \mathbb E\Bigl[ |\hat g_P(Y_0;\bm\xi_0) - \nabla U(Y_0)|\, \norm{\hat{\mathcal C}_P(Y_0;\bm\xi_0)} \Bigr] ,
+\end{equation*}
+and the Cauchy--Schwarz inequality with \eqref{eq: batch variance} and \eqref{eq: covariance approximation bound} for $r = 2$ gives
+\begin{equation}
+    \bigl| \mathbb E[\mathcal T_{3,a}] \bigr| \Le C K \frac{h^3}{P^{\frac32}} (1 + |Y_0|)^9 .
+    \label{eq: cross batch}
+\end{equation}
+For $\mathcal T_{3,b}$, the bound on $\nabla^2 G$ and the bound $|\zeta_0| \Le \frac h2 \sqrt{2h}\, \norm{\hat{\mathcal C}_P(Y_0;\bm\xi_0)}\, |\chi_0|$ of \eqref{eq: correction size} give
+\begin{equation*}
+    |\mathcal T_{3,b}| \Le K h^{\frac52}\, \bigl( 1 + |Y_0 + \widebar D_0| \bigr)^6\, |\chi_0|\, \bigl| \hat g_P(Z_0;\bm\xi_0) - \nabla U(Z_0) - \hat g_P(Y_0;\bm\xi_0) + \nabla U(Y_0) \bigr|\, \norm{\hat{\mathcal C}_P(Y_0;\bm\xi_0)} ,
+\end{equation*}
+and the Cauchy--Schwarz inequality over $\bm\xi_0$ given $\chi_0$, with \eqref{eq: batch noise} at $x = Y_0$ and $x' = Z_0 = Y_0 + \sqrt{h/2}\, \chi_0$, \eqref{eq: covariance approximation bound} for $r = 2$ and \eqref{eq: lm step bound}, gives
+\begin{equation}
+    \bigl| \mathbb E[\mathcal T_{3,b}] \bigr| \Le C K \frac{h^3}{P^{\frac32}} (1 + |Y_0|)^9 .
+    \label{eq: cross batch difference}
+\end{equation}
+By \eqref{eq: comparison hessian split}--\eqref{eq: cross batch difference},
+\begin{equation}
+    \Bigl| \frac12\, \mathbb E\bigl[ \nabla^2 G(Y_0 + \widebar D_0) : \hat\zeta_0^{\otimes 2} \bigr] - \frac{h^2}{2P}\, \mathbb E\bigl[ \nabla^2 G(Y_0 + \widebar D_0) : \mathcal C(Z_0) \bigr] \Bigr| \Le C K \frac{h^3}{P^{\frac32}} (1 + |Y_0|)^{10} .
+    \label{eq: comparison hessian}
+\end{equation}
+Inserting \eqref{eq: comparison gradient mean}, \eqref{eq: comparison gradient}, \eqref{eq: comparison hessian} and \eqref{eq: comparison remainder} into \eqref{eq: comparison taylor} gives
+\begin{equation}
+    \Bigl| \mathbb E\bigl[ G(Y_1) - G(Y_0 + \widebar D_0) \bigr] - \frac{h^2}{2P}\, \mathbb E\Bigl[ \nabla^2 G(Y_0 + \widebar D_0) : \bigl( \mathcal C(Z_0) - \mathcal C(Y_0) \bigr) \Bigr] \Bigr| \Le C K \frac{h^3}{P} (1 + |Y_0|)^{10} .
+    \label{eq: comparison collected}
+\end{equation}
+
+It remains to bound the term with $\mathcal C(Z_0) - \mathcal C(Y_0)$ in \eqref{eq: comparison collected}. The bound \eqref{eq: covariance shift bound} at $k = 0$ and \eqref{eq: covariance growth} give
+\begin{equation*}
+    \bigl\| \mathbb E[\mathcal C(Z_0)] - \mathcal C(Y_0) \bigr\| \Le C h (1 + |Y_0|)^2 , \qquad
+    \bigl\| \mathcal C(Z_0) - \mathcal C(Y_0) \bigr\| \Le 4M^2 (1 + |Y_0| + |Z_0|)^2\, |Z_0 - Y_0| .
+\end{equation*}
+The bound on $\nabla^3 G$ gives
+\begin{equation*}
+    \bigl\| \nabla^2 G(Y_0 + \widebar D_0) - \nabla^2 G(Y_0) \bigr\| \Le K \bigl( 1 + |Y_0| + |\widebar D_0| \bigr)^6\, |\widebar D_0| .
+\end{equation*}
+We split $\nabla^2 G(Y_0 + \widebar D_0)$ into $\nabla^2 G(Y_0)$ and $\nabla^2 G(Y_0 + \widebar D_0) - \nabla^2 G(Y_0)$. The bound on $\mathbb E[\mathcal C(Z_0)] - \mathcal C(Y_0)$ and $\norm{\nabla^2 G(Y_0)} \Le K (1 + |Y_0|)^6$ bound the term with $\nabla^2 G(Y_0)$, and the bounds on $\mathcal C(Z_0) - \mathcal C(Y_0)$ and on $\nabla^2 G(Y_0 + \widebar D_0) - \nabla^2 G(Y_0)$, with $|Z_0 - Y_0| = \sqrt{h/2}\, |\chi_0|$ and \eqref{eq: lm step bound}, bound the other term, so that
+\begin{equation*}
+    \Bigl| \mathbb E\Bigl[ \nabla^2 G(Y_0 + \widebar D_0) : \bigl( \mathcal C(Z_0) - \mathcal C(Y_0) \bigr) \Bigr] \Bigr| \Le C K h\, (1 + |Y_0|)^9 ,
+\end{equation*}
+and with \eqref{eq: comparison collected} we prove \eqref{eq: one step comparison}.
+\end{proof}
+% review ends here
+
+\subsection{The midpoint distribution and its change under LM}
+\label{app: second target}
+
+This subsection constructs the density $\nu_h$ that meets the two requirements stated in the opening of Appendix~\ref{app: bias}; it involves LM only, not the stochastic gradient. By \eqref{eq: lm density}, the product $e^{-V_h(y)}\, \widebar{\mathcal P}_h^*(y, y')$ is symmetric in $(y, y')$ up to a factor whose exponent is half the error of the midpoint rule bounded in \eqref{eq: midpoint}. Hence one step of LM changes $e^{-V_h}$ only through this error, which gives a term of order $h^2$ and terms of order $h^3$. We seek $\nu_h \propto \exp(-V_h + \Theta_h)$ with a correction $\Theta_h$ of order $h$. To match the expansion \eqref{eq: nu expansion}, \eqref{eq: Vh expansion} formally gives
+\begin{equation*}
+    \Theta_h - \frac h4\,\Delta V_h = -\frac{h^2}{16}\Bigl(\nabla^2U:\nabla^2U + \frac12\,\Delta^2U\Bigr) + \mathcal O(h^3) .
+\end{equation*}
+By \eqref{eq: Vh expansion}, $\nabla^2 V_h : \nabla^2 V_h + \frac12\, \Delta^2 V_h = \nabla^2 U : \nabla^2 U + \frac12\, \Delta^2 U + \mathcal O\bigl( h (1 + |x|)^4 \bigr)$. Hence, formally,
+\begin{equation*}
+    \Theta_h = \frac h4\,\Delta V_h - \frac{h^2}{16}\Bigl(\nabla^2V_h:\nabla^2V_h + \frac12\,\Delta^2V_h\Bigr) + \mathcal O(h^3) .
+\end{equation*}
+Under one step of LM, the term $\frac h4\, \Delta V_h$ of $\Theta_h$ also cancels the change of order $h^2$ of $e^{-V_h}$, and $\Theta_h$ cancels the changes of order $h^3$ other than the explicit term of order $h^3$ of the second requirement. Next we drop $\mathcal O(h^3)$ and define the midpoint correction potential and the midpoint distribution.
+
+\medskip
+\noindent\colorbox{gray!10}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
+The \emph{midpoint correction potential} $\Theta_h$ and the \emph{midpoint distribution} $\nu_h$ are
+\begin{equation}
+    \Theta_h(x) := \frac h4\, \Delta V_h(x) - \frac{h^2}{16} \Bigl( \nabla^2 V_h(x) : \nabla^2 V_h(x) + \frac12\, \Delta^2 V_h(x) \Bigr) , \qquad x \in \mathbb R^d ,
+    \label{eq: second target correction}
+\end{equation}
+\begin{equation}
+    \nu_h(x) := \frac{1}{\mathcal Z_h} \exp\bigl( -V_h(x) + \Theta_h(x) \bigr) , \qquad x \in \mathbb R^d ,
+    \label{eq: second target}
+\end{equation}
+where $\mathcal Z_h$ is the normalizing constant.
+\end{minipage}}
+\medskip
+
+First, we show that the convolution of $\nu_h$ with $\mathcal N(0, \frac h2 I_d)$ differs from $\pi$ by $\mathcal O(h^3)$.
+
+\begin{lemma}
+\label{lem: target shift}
+Under Assumption~\ref{ass: U}, for every $h \in (0,h_0]$, the midpoint distribution $\nu_h$ of \eqref{eq: second target} satisfies
+\begin{equation}
+    \int_{\mathbb R^d} (1 + |x|)\, \Bigl| \Bigl( \nu_h * \mathcal N\Bigl( 0, \frac h2 I_d \Bigr) \Bigr)(x) - \pi(x) \Bigr|\, \D x \Le C h^3 .
+    \label{eq: target shift}
+\end{equation}
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem: target shift}]
+By \eqref{eq: U bounds} and \eqref{eq: Vh expansion}, $V_h(x) - U(0) \Le C$ for $|x| \Le 1$. This bound, \eqref{eq: second target correction} and \eqref{eq: Vh bounds} give $\mathcal Z_h \Ge e^{-U(0)}/C$ and
+\begin{equation}
+    \max_{0 \Le i \Le 4}\, \norm{\nabla^i \Theta_h(x)} \Le C h , \qquad \nu_h(x) \Le C e^{-\frac m{64} |x|^2} , \qquad x \in \mathbb R^d ,
+    \label{eq: second target bounds}
+\end{equation}
+so that $\nu_h(|x|^p) \Le C$ for every $p \Ge 1$, with $C$ depending also on $p$.
+
+We next expand $\nu_h$ about $\pi$. The identities $\Delta e^{-U} = (|\nabla U|^2 - \Delta U)\, e^{-U}$ and
+\begin{equation}
+    \Delta^2 e^{-U} = \Bigl( \bigl( |\nabla U|^2 - \Delta U \bigr)^2 + 2\, \nabla^2 U : \nabla^2 U + 4\, \nabla U \cdot \nabla \Delta U - \Delta^2 U - 4\, \nabla^2 U[\nabla U, \nabla U] \Bigr)\, e^{-U} ,
+    \label{eq: exp bilaplacian}
+\end{equation}
+together with \eqref{eq: second target correction} and \eqref{eq: Vh expansion}, give
+\begin{equation}
+    -V_h(x) + \Theta_h(x) = -U(x) + a_h(x) + \varrho_3^{V_h}(x) , \qquad
+    |\varrho_3^{V_h}(x)| \Le C h^3 (1 + |x|)^4 ,
+    \label{eq: target exponent}
+\end{equation}
+where $a_h(x)$, which contains the terms of first and second order in $h$ of the expansion, is defined as
+\begin{equation}
+    a_h(x) := -\frac h4\, e^{U} \Delta e^{-U} + \frac{h^2}{32} \Bigl( e^{U} \Delta^2 e^{-U} - \bigl( e^{U} \Delta e^{-U} \bigr)^2 \Bigr) .
+    \label{eq: target exponent coefficient}
+\end{equation}
+By \eqref{eq: exp bilaplacian}, the term $(|\nabla U|^2 - \Delta U)^2$ of $e^{U} \Delta^2 e^{-U}$ cancels $(e^{U} \Delta e^{-U})^2$, so that \eqref{eq: U bounds} gives $|a_h| \Le C h (1 + |x|)^2$. We apply Taylor's formula for the exponential function about $0$ to the order $2$ at $a_h + \varrho_3^{V_h}$ of \eqref{eq: target exponent}, and bound the factor $\max\{e^{-U}, e^{-V_h + \Theta_h}\}$ in its remainder by the lower bounds on $U$ of \citep[Lemma~11]{ye2026sglm} and on $V_h$ in \eqref{eq: Vh bounds}, with \eqref{eq: second target bounds}:
+\begin{equation*}
+    \Bigl| e^{-V_h + \Theta_h} - e^{-U} \Bigl( 1 + a_h + \frac12\, a_h^2 \Bigr) \Bigr| \Le C h^3 (1 + |x|)^{12} e^{-U(0) - \frac m{64} |x|^2} ,
+\end{equation*}
+and, with \eqref{eq: target exponent coefficient} and $\frac12\, a_h^2 = \frac{h^2}{32}\, (e^{U} \Delta e^{-U})^2 + \mathcal O(h^3 (1 + |x|)^4)$, this bound gives
+\begin{equation}
+    \Bigl| e^{-V_h + \Theta_h} - e^{-U} + \frac h4\, \Delta e^{-U} - \frac{h^2}{32}\, \Delta^2 e^{-U} \Bigr| \Le C h^3 (1 + |x|)^{12} e^{-U(0) - \frac m{64} |x|^2} .
+    \label{eq: target pointwise}
+\end{equation}
+Integrating \eqref{eq: target pointwise} over $\mathbb R^d$, since $\Delta e^{-U}$ and $\Delta^2 e^{-U}$ integrate to $0$, gives $\mathcal Z_h = (1 + \mathcal O(h^3)) \int_{\mathbb R^d} e^{-U} \D x$, and \eqref{eq: target pointwise} divided by $\mathcal Z_h$ then gives
+\begin{equation}
+    \nu_h = \pi - \frac h4\, \Delta \pi + \frac{h^2}{32}\, \Delta^2 \pi + \varrho_3^{\nu_h} , \qquad \int_{\mathbb R^d} (1 + |x|)\, |\varrho_3^{\nu_h}(x)|\, \D x \Le C h^3 .
+    \label{eq: target expansion}
+\end{equation}
+
+Finally, we convolve \eqref{eq: target expansion} with $\mathcal N(0, \frac h2 I_d)$. For a function $\omega$ integrable against $1 + |x|$, the heat semigroup satisfies $\omega * \mathcal N(0, \frac h2 I_d) = e^{\frac h4 \Delta} \omega$ and
+\begin{equation}
+    \int_{\mathbb R^d} (1 + |x|)\, \bigl| e^{t\Delta} \omega \bigr|\, \D x \Le \bigl( 1 + \sqrt{2td} \bigr) \int_{\mathbb R^d} (1 + |x|)\, |\omega|\, \D x , \qquad t \Ge 0 .
+    \label{eq: heat weighted}
+\end{equation}
+For $j \in \{0, 1, 2\}$ and $\omega \in C^{2j+2}(\mathbb R^d)$ whose derivatives of orders $0$ to $2j+2$ are integrable against $1 + |x|$, Taylor's formula in time for the heat semigroup, with \eqref{eq: heat weighted} for $\Delta^{j+1} \omega$ in place of $\omega$, gives
+\begin{equation}
+    \int_{\mathbb R^d} (1 + |x|)\, \biggl| \omega * \mathcal N\Bigl( 0, \frac h2 I_d \Bigr) - \sum_{i=0}^{j} \frac{h^i}{4^i\, i!}\, \Delta^i \omega \biggr|\, \D x \Le C h^{j+1} \int_{\mathbb R^d} (1 + |x|)\, |\Delta^{j+1} \omega|\, \D x .
+    \label{eq: heat taylor}
+\end{equation}
+The bound \eqref{eq: heat taylor} applies to the terms of \eqref{eq: target expansion} with $j = 2$ for $\pi$, $j = 1$ for $\Delta\pi$ and $j = 0$ for $\Delta^2 \pi$. In each case $\Delta^{j+1} \omega = \Delta^3 \pi$, which involves the derivatives of $U$ of orders up to $6$. With \eqref{eq: heat weighted} at $t = \frac h4$ for $\omega = \varrho_3^{\nu_h}$, the bounds \eqref{eq: heat taylor} for $\pi$, $\Delta \pi$ and $\Delta^2 \pi$ give
+\begin{equation*}
+    \int_{\mathbb R^d} (1 + |x|)\, \biggl| \nu_h * \mathcal N\Bigl( 0, \frac h2 I_d \Bigr) - \pi - \frac h4\, \Delta \pi - \frac{h^2}{32}\, \Delta^2 \pi + \frac h4 \Bigl( \Delta \pi + \frac h4\, \Delta^2 \pi \Bigr) - \frac{h^2}{32}\, \Delta^2 \pi \biggr|\, \D x \Le C h^3 ,
+\end{equation*}
+in which the terms with $\Delta \pi$ and $\Delta^2 \pi$ cancel, so that the bound reduces to \eqref{eq: target shift}.
+\end{proof}
+
+Second, we show that the change of $\nu_h$ under one step of LM has an explicit term of order $h^3$.
+
+\begin{lemma}
+\label{lem: target defect}
+Under Assumption~\ref{ass: U}, for every $h \in (0,h_0]$, the midpoint distribution $\nu_h$ of \eqref{eq: second target} and its image $\widebar{\mathcal P}_h^* \nu_h$ of \eqref{eq: density step} under one step of LM satisfy
+\begin{equation}
+    \int_{\mathbb R^d} (1 + |x|)^6\, \bigl| (\widebar{\mathcal P}_h^* \nu_h)(x) - \nu_h(x) \bigr|\, \D x \Le C h^2 ,
+    \label{eq: target defect weighted}
+\end{equation}
+and, for every $K \Ge 0$ and every $\psi \in C^4(\mathbb R^d)$ with $\max_{1 \Le j \Le 4} \norm{\nabla^j \psi}_\infty \Le K$,
+\begin{equation}
+    \Bigl| \nu_h\bigl( \widebar{\mathcal P}_h \psi - \psi \bigr) - \frac{h^3}{24}\, \pi\bigl( \nabla^3 \psi : \nabla^3 U \bigr) \Bigr| \Le C K h^4 .
+    \label{eq: target defect}
+\end{equation}
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem: target defect}]
+To prove \eqref{eq: target defect weighted} and \eqref{eq: target defect}, we write the LM step through its midpoint. Let the initial state $Y_0 \sim \nu_h$ be independent of $\chi_0$, and let $\widebar D_0$ be the LM step of \eqref{eq: lm step}. The step from $Y_0$ to $Y_0 + \widebar D_0$ has the midpoint $Y_0 + \frac12 \widebar D_0$. The pair $(Y_0, Y_0 + \widebar D_0)$ has the density $\nu_h(y)\, \widebar{\mathcal P}_h^*(y, y')$ at $(y, y')$. By \eqref{eq: lm density} and \eqref{eq: second target}, the change of variables $(y, y') = (x - \eta, x + \eta)$, with the Jacobian determinant $2^d$, shows that the pair $(Y_0 + \frac12 \widebar D_0, \frac12 \widebar D_0)$ has the density
+\begin{equation}
+	\mathfrak p(x,\eta) := 
+    \Lambda_h(x)\, \bigl( \nu_h(x + \eta)\, \nu_h(x - \eta) \bigr)^{\frac12} e^{\Xi_h(x, \eta)}\, (\pi h)^{-\frac d2} e^{-\frac{|\eta|^2}h} , \qquad x, \eta \in \mathbb R^d ,
+    \label{eq: midpoint pair}
+\end{equation}
+where $(\pi h)^{-\frac d2} e^{-|\eta|^2/h}$ is the density of $\mathcal N(0, \frac h2 I_d)$ at $\eta$, and the exponent $\Xi_h$ is defined as
+\begin{equation}
+    \Xi_h(x, \eta) := \frac12 \bigl( V_h(x + \eta) - V_h(x - \eta) \bigr) - \eta \cdot \nabla V_h(x) - \frac12 \bigl( \Theta_h(x + \eta) - \Theta_h(x - \eta) \bigr) , \qquad x, \eta \in \mathbb R^d .
+    \label{eq: Xi}
+\end{equation}
+The pair $(Y_0 + \frac12 \widebar D_0, -\frac12 \widebar D_0)$ has the density $\mathfrak p(x, -\eta)$ at $(x, \eta)$.
+
+The function
+\begin{equation}
+    \mathfrak P_h(x,\eta) := \Lambda_h(x)\, \bigl( \nu_h(x + \eta)\, \nu_h(x - \eta) \bigr)^{\frac12}\, \Xi_h(x, \eta) , \qquad x, \eta \in \mathbb R^d ,
+    \label{eq: P}
+\end{equation}
+is odd in $\eta$, since $\Xi_h$ is odd in $\eta$ and the other two factors are even in $\eta$. We next bound $\Xi_h$, the factors $\Lambda_h$ and $(\nu_h(x + \eta)\, \nu_h(x - \eta))^{1/2}$ of $\mathfrak p$ in \eqref{eq: midpoint pair}, and $\nabla_x \mathfrak P_h$. The bound \eqref{eq: midpoint} at $(y, y') = (x - \eta, x + \eta)$, the odd part of Taylor's formula for $\nabla V_h$ about $x$ to the order $2$, \eqref{eq: Vh bounds} and \eqref{eq: second target bounds} give
+\begin{equation}
+    |\Xi_h(x, \eta)| + \bigl| \nabla_x \Xi_h(x, \eta) \bigr| \Le C \bigl( |\eta|^3 + h |\eta| \bigr) , \qquad x, \eta \in \mathbb R^d .
+    \label{eq: Xi bound}
+\end{equation}
+By \eqref{eq: lm density factor}, \eqref{eq: Vh spectrum} and \eqref{eq: Vh bounds},
+\begin{equation}
+    \Lambda_h(x) \Le \Bigl( \frac87 \Bigr)^d , \qquad |\Lambda_h(x) - 1| + |\nabla \log \Lambda_h(x)| \Le C h (1 + |x|)^2 , \qquad x \in \mathbb R^d .
+    \label{eq: Lambda bounds}
+\end{equation}
+The bound on $\nu_h$ in \eqref{eq: second target bounds} gives
+\begin{equation}
+    \bigl( \nu_h(x + \eta)\, \nu_h(x - \eta) \bigr)^{\frac12} \Le C e^{-\frac m{64} (|x|^2 + |\eta|^2)} , \qquad x, \eta \in \mathbb R^d .
+    \label{eq: midpoint weight bound}
+\end{equation}
+By \eqref{eq: Vh bounds} and \eqref{eq: second target bounds}, $|\nabla \log \nu_h(x)| = |\nabla \Theta_h(x) - \nabla V_h(x)| \Le C (1 + |x|)$. Then \eqref{eq: Xi bound}--\eqref{eq: midpoint weight bound} give
+\begin{equation}
+    |\nabla_x \mathfrak P_h(x, \eta)| \Le C (1 + |x| + |\eta|)^2 \bigl( |\eta|^3 + h |\eta| \bigr) e^{-\frac m{64} (|x|^2 + |\eta|^2)} , \qquad x, \eta \in \mathbb R^d .
+    \label{eq: P gradient}
+\end{equation}
+
+To prove \eqref{eq: target defect weighted}, we write the change of the density with \eqref{eq: midpoint pair}. The densities of $Y_0 + \widebar D_0$ and of $Y_0$ at $z \in \mathbb R^d$ are the integrals over $\eta$ of $\mathfrak p(z - \eta, \eta)$ and of $\mathfrak p(z - \eta, -\eta)$, so that
+\begin{equation}
+    (\widebar{\mathcal P}_h^* \nu_h)(z) - \nu_h(z) = \int_{\mathbb R^d} \bigl( \mathfrak p(z - \eta, \eta) - \mathfrak p(z - \eta, -\eta) \bigr) \D \eta , \qquad z \in \mathbb R^d .
+    \label{eq: defect formula}
+\end{equation}
+Since $\Xi_h$ is odd in $\eta$ and the other factors of $\mathfrak p$ are even in $\eta$, \eqref{eq: P} gives
+\begin{equation}
+    \Bigl| \mathfrak p(x, \eta) - \mathfrak p(x, -\eta) - 2\, \mathfrak P_h(x, \eta)\, (\pi h)^{-\frac d2} e^{-\frac{|\eta|^2}h} \Bigr| \Le \frac16\, |\Xi_h(x, \eta)|^3 \bigl( \mathfrak p(x, \eta) + \mathfrak p(x, -\eta) \bigr) , \qquad x, \eta \in \mathbb R^d .
+    \label{eq: pair difference}
+\end{equation}
+In every expectation over $\eta$ from here on in this proof, $\eta = \sqrt{h/2}\, \chi$ with $\chi \sim \mathcal N(0, I_d)$, so that the expectation is the integral against the factor $(\pi h)^{-\frac d2} e^{-|\eta|^2/h}$ of $\mathfrak p$, not against $\mathfrak p(x, \eta)$. Since $\mathfrak p(x, \pm \eta)$ are the densities of the pairs $(Y_0 + \frac12 \widebar D_0, \pm \frac12 \widebar D_0)$, \eqref{eq: defect formula}, \eqref{eq: pair difference} with $x = z - \eta$ and \eqref{eq: Xi bound} give
+\begin{equation}
+    \int_{\mathbb R^d} (1 + |z|)^6\, \Bigl| (\widebar{\mathcal P}_h^* \nu_h)(z) - \nu_h(z) - 2\, \mathbb E\bigl[ \mathfrak P_h(z - \eta, \eta) \bigr] \Bigr| \D z  \Le C\, \mathbb E\Bigl[ \bigl( 1 + |Y_0| + |\widebar D_0| \bigr)^6 \bigl( |\widebar D_0|^3 + h |\widebar D_0| \bigr)^3 \Bigr] \Le C h^{\frac92} ,
+    \label{eq: defect remainder weighted}
+\end{equation}
+where the bound $C h^{\frac92}$ on the expectation over $Y_0 \sim \nu_h$ and $\chi_0$ follows from \eqref{eq: lm step bound} and the moments of $\nu_h$ from \eqref{eq: second target bounds}.
+Since $\mathfrak P_h$ is odd in $\eta$, $\mathbb E[\mathfrak P_h(z, \eta)] = 0$, so that $\mathbb E[\mathfrak P_h(z - \eta, \eta)] = \mathbb E[\mathfrak P_h(z - \eta, \eta) - \mathfrak P_h(z, \eta)]$. The identity $\mathfrak P_h(z - \eta, \eta) - \mathfrak P_h(z, \eta) = -\int_0^1 \nabla_x \mathfrak P_h(z - s\eta, \eta) \cdot \eta\, \D s$ and \eqref{eq: P gradient} give
+\begin{equation}
+    \int_{\mathbb R^d} (1 + |z|)^6\, \bigl| \mathbb E\bigl[ \mathfrak P_h(z - \eta, \eta) - \mathfrak P_h(z, \eta) \bigr] \bigr|\, \D z \Le C\, \mathbb E\Bigl[ |\eta|\, (1 + |\eta|)^8 \bigl( |\eta|^3 + h |\eta| \bigr) \Bigr] \Le C h^2 .
+    \label{eq: defect main weighted}
+\end{equation}
+The bounds \eqref{eq: defect main weighted} and \eqref{eq: defect remainder weighted} give \eqref{eq: target defect weighted}.
+
+To prove \eqref{eq: target defect}, let $\psi$ have bounded derivatives as in Lemma~\ref{lem: target defect}. Since $\widebar{\mathcal P}_h^* \nu_h$ and $\nu_h$ are probability densities, $\nu_h(\widebar{\mathcal P}_h \psi - \psi)$ is the integral of $\psi(z) - \psi(0)$ against $(\widebar{\mathcal P}_h^* \nu_h)(z) - \nu_h(z)$ in \eqref{eq: defect formula}. Then $|\psi(z) - \psi(0)| \Le K |z|$, \eqref{eq: defect remainder weighted}, the substitution $x = z - \eta$ and the oddness of $\mathfrak P_h$ in $\eta$ give
+\begin{equation}
+    \biggl| \nu_h\bigl( \widebar{\mathcal P}_h \psi - \psi \bigr) - \int_{\mathbb R^d} \mathbb E\Bigl[ \mathfrak P_h(x, \eta)\, \bigl( \psi(x + \eta) - \psi(x - \eta) \bigr) \Bigr] \D x \biggr| \Le C K h^{\frac92} .
+    \label{eq: defect tested}
+\end{equation}
+
+We next expand about $x$ the two factors $\mathfrak P_h(x, \eta)$ and $\psi(x + \eta) - \psi(x - \eta)$ of the integrand of \eqref{eq: defect tested}. For the factor $(\nu_h(x + \eta)\, \nu_h(x - \eta))^{1/2}$ of $\mathfrak P_h(x, \eta)$ in \eqref{eq: P}, we apply Taylor's formula at $x + \eta$ and $x - \eta$ for $V_h$ to the order $3$ and for $\Theta_h$ to the order $1$, with \eqref{eq: Vh bounds} and \eqref{eq: second target bounds}, and then Taylor's formula for the exponential function to the order $1$. The remainder of Taylor's formula for the exponential function carries the factor $\max\{\nu_h(x), (\nu_h(x + \eta)\, \nu_h(x - \eta))^{1/2}\} \Le C e^{-\frac m{64} |x|^2}$ by \eqref{eq: second target bounds} and \eqref{eq: midpoint weight bound}, so that, for $x, \eta \in \mathbb R^d$,
+\begin{equation}
+    \Bigl| \bigl( \nu_h(x + \eta)\, \nu_h(x - \eta) \bigr)^{\frac12} - \nu_h(x) \Bigl( 1 - \frac12\, \nabla^2 V_h(x) : \eta^{\otimes 2} \Bigr) \Bigr| \Le C \bigl( |\eta|^4 + h |\eta|^2 \bigr) \bigl( 1 + |\eta|^4 \bigr) e^{-\frac m{64} |x|^2} .
+    \label{eq: midpoint weight}
+\end{equation}
+Taylor's formula about $x$ for $V_h$ to the order $6$, for $\Delta V_h$ to the order $4$ and for $\nabla^2 V_h : \nabla^2 V_h + \frac12\, \Delta^2 V_h$ to the order $2$ at $x + \eta$ and $x - \eta$ in \eqref{eq: Xi}, with \eqref{eq: second target correction}, gives
+\begin{equation}
+    \Xi_h(x, \eta) = \Xi_h^{(3)}(x, \eta) + \Xi_h^{(5)}(x, \eta) + \Xi_h^{(7)}(x, \eta) ,
+    \label{eq: Xi expansion}
+\end{equation}
+where, with all derivatives evaluated at $x$ from here on in this proof, $\Xi_h^{(3)}$ and $\Xi_h^{(5)}$ are defined as follows, and \eqref{eq: Vh bounds} bounds the remainder $\Xi_h^{(7)}$:
+\begin{equation}
+\begin{aligned}
+    \Xi_h^{(3)}(x, \eta) & := \frac16\, \nabla^3 V_h : \eta^{\otimes 3} - \frac h4\, \nabla \Delta V_h \cdot \eta , \\
+    \Xi_h^{(5)}(x, \eta) & := \frac1{120}\, \nabla^5 V_h : \eta^{\otimes 5} - \frac h{24}\, \nabla^3 \Delta V_h : \eta^{\otimes 3} + \frac{h^2}{16}\, \nabla \Bigl( \nabla^2 V_h : \nabla^2 V_h + \frac12\, \Delta^2 V_h \Bigr) \cdot \eta , \\
+    |\Xi_h^{(7)}(x, \eta)| & \Le C \bigl( |\eta|^7 + h |\eta|^5 + h^2 |\eta|^3 \bigr) .
+\end{aligned}
+    \label{eq: Xi parts}
+\end{equation}
+Taylor's formula for $\psi$ about $x$ to the order $3$ gives
+\begin{equation}
+    \psi(x + \eta) - \psi(x - \eta) = 2\, \nabla \psi(x) \cdot \eta + \frac13\, \nabla^3 \psi(x) : \eta^{\otimes 3} + \varrho_4^{\psi}(x, \eta) ,
+    \label{eq: psi expansion}
+\end{equation}
+where, by the integral form of Taylor's remainder and the bound on $\nabla^4 \psi$, the remainder $\varrho_4^{\psi}$ satisfies
+\begin{equation}
+    \varrho_4^{\psi}(x, \eta) = \int_0^1 \frac{(1 - s)^3}{6} \bigl( \nabla^4 \psi(x + s\eta) - \nabla^4 \psi(x - s\eta) \bigr) : \eta^{\otimes 4}\, \D s , \qquad
+    |\varrho_4^{\psi}(x, \eta)| \Le \frac K{12}\, |\eta|^4 .
+    \label{eq: psi remainder}
+\end{equation}
+
+We insert \eqref{eq: Xi expansion} and \eqref{eq: psi expansion} into \eqref{eq: defect tested}, and, in the term with the product of $\Xi_h^{(3)} + \Xi_h^{(5)}$ and $2\, \nabla \psi \cdot \eta + \frac13\, \nabla^3 \psi : \eta^{\otimes 3}$, we replace $(\nu_h(x + \eta)\, \nu_h(x - \eta))^{1/2}$ by $\nu_h(x) (1 - \frac12\, \nabla^2 V_h(x) : \eta^{\otimes 2})$ from \eqref{eq: midpoint weight}. Since $\mathbb E|\eta|^b \Le C h^{b/2}$, we call a term of the product $(1 - \frac12\, \nabla^2 V_h : \eta^{\otimes 2}) (\Xi_h^{(3)} + \Xi_h^{(5)}) (2\, \nabla \psi \cdot \eta + \frac13\, \nabla^3 \psi : \eta^{\otimes 3})$ with the factor $h^a$ and $b$ factors of $\eta$ a term of order $h^{a + b/2}$. The term of order $h^2$ is $2\, \Xi_h^{(3)}\, (\nabla \psi \cdot \eta)$, and the terms of order $h^3$ are $\frac13\, \Xi_h^{(3)}\, (\nabla^3 \psi : \eta^{\otimes 3})$, $2\, \Xi_h^{(5)}\, (\nabla \psi \cdot \eta)$ and $-(\nabla^2 V_h : \eta^{\otimes 2})\, \Xi_h^{(3)}\, (\nabla \psi \cdot \eta)$. Counting the pairings of the factors of $\chi$ gives their expectations
+\begin{equation}
+\begin{gathered}
+    2\, \mathbb E\bigl[ \Xi_h^{(3)}\, (\nabla \psi \cdot \eta) \bigr] = 0 , \qquad
+    \frac13\, \mathbb E\bigl[ \Xi_h^{(3)}\, (\nabla^3 \psi : \eta^{\otimes 3}) \bigr] = \frac{h^3}{24}\, \nabla^3 \psi : \nabla^3 V_h , \\
+    2\, \mathbb E\bigl[ \Xi_h^{(5)}\, (\nabla \psi \cdot \eta) \bigr] = \frac{h^3}{16}\, \nabla \bigl( \nabla^2 V_h : \nabla^2 V_h \bigr) \cdot \nabla \psi = \mathbb E\bigl[ (\nabla^2 V_h : \eta^{\otimes 2})\, \Xi_h^{(3)}\, (\nabla \psi \cdot \eta) \bigr] .
+\end{gathered}
+    \label{eq: defect pairings}
+\end{equation}
+By \eqref{eq: defect pairings}, the term of order $h^2$ has the expectation $0$, and the terms of order $h^3$ have the total expectation $\frac{h^3}{24}\, \nabla^3 \psi : \nabla^3 V_h$. By \eqref{eq: Vh bounds} and the bound $K$ on the derivatives of $\psi$, the terms of order $h^4$ and higher have expectations bounded by $C K h^4$, so that
+\begin{equation}
+    \biggl| \mathbb E\Bigl[ \Bigl( 1 - \frac12\, \nabla^2 V_h : \eta^{\otimes 2} \Bigr) \bigl( \Xi_h^{(3)} + \Xi_h^{(5)} \bigr) \Bigl( 2\, \nabla \psi \cdot \eta + \frac13\, \nabla^3 \psi : \eta^{\otimes 3} \Bigr) \Bigr] - \frac{h^3}{24}\, \nabla^3 \psi : \nabla^3 V_h \biggr| \Le C K h^4 , \quad x \in \mathbb R^d .
+    \label{eq: defect main}
+\end{equation}
+
+\begin{comment}
+Auxiliary computation of \eqref{eq: defect pairings}.
+For a symmetric tensor $T$ of order $3$ and a symmetric tensor $S$ of order $5$, $\mathrm{Tr}[T] \in \mathbb R^d$ and $\mathrm{Tr}[S]$ denote the contractions of $T$ and $S$ in their indices $1$ and $2$, so that $\mathrm{Tr}[\nabla^3 V_h] = \nabla \Delta V_h$, $\mathrm{Tr}[\nabla^3 \psi] = \nabla \Delta \psi$ and $\mathrm{Tr}[\mathrm{Tr}[\nabla^5 V_h]] = \nabla \Delta^2 V_h$. For vectors $u, v$, a symmetric matrix $A$ and symmetric tensors $T, T'$ of order $3$ and $S$ of order $5$, counting the pairings of the factors of $\chi$ gives
+\begin{equation}
+\begin{aligned}
+    \mathbb E\bigl[ (T : \chi^{\otimes 3})\, (v \cdot \chi) \bigr] & = 3\, \mathrm{Tr}[T] \cdot v , \qquad
+    \mathbb E\bigl[ (S : \chi^{\otimes 5})\, (v \cdot \chi) \bigr] = 15\, \mathrm{Tr}\bigl[ \mathrm{Tr}[S] \bigr] \cdot v , \\
+    \mathbb E\bigl[ (A : \chi^{\otimes 2})\, (u \cdot \chi)(v \cdot \chi) \bigr] & = \mathrm{Tr}[A]\; u \cdot v + 2\, u \cdot A v , \\
+    \mathbb E\bigl[ (T : \chi^{\otimes 3})\, (T' : \chi^{\otimes 3}) \bigr] & = 6\, T : T' + 9\, \mathrm{Tr}[T] \cdot \mathrm{Tr}[T'] , \\
+    \mathbb E\bigl[ (A : \chi^{\otimes 2})\, (T : \chi^{\otimes 3})\, (v \cdot \chi) \bigr] & = 3\, \mathrm{Tr}[A]\, \mathrm{Tr}[T] \cdot v + 6\, v \cdot A\, \mathrm{Tr}[T] + 6\, A : T[v] .
+\end{aligned}
+    \label{eq: gaussian moments}
+\end{equation}
+We compute the expectations of these terms by \eqref{eq: gaussian moments} with $\eta = \sqrt{h/2}\, \chi$. In $\mathbb E[\Xi_h^{(3)}\, (\nabla \psi \cdot \eta)]$ and $\mathbb E[\Xi_h^{(3)}\, (\nabla^3 \psi : \eta^{\otimes 3})]$, the term $-\frac h4\, \nabla \Delta V_h \cdot \eta$ of $\Xi_h^{(3)}$, which comes from $\frac h4\, \Delta V_h$ in $\Theta_h$, cancels the pairings that contract $2$ indices of $\nabla^3 V_h$, and the pairings of $\nabla^3 V_h : \eta^{\otimes 3}$ with $\nabla^3 \psi : \eta^{\otimes 3}$ across the $2$ factors give $\frac16 \cdot \frac13 \cdot 6\, (\frac h2)^3 = \frac{h^3}{24}$. In $2\, \mathbb E[\Xi_h^{(5)}\, (\nabla \psi \cdot \eta)]$, the terms with $\nabla \Delta^2 V_h$ cancel among the $3$ terms of $\Xi_h^{(5)}$. In $\mathbb E[(\nabla^2 V_h : \eta^{\otimes 2})\, \Xi_h^{(3)}\, (\nabla \psi \cdot \eta)]$, the terms with $\Delta V_h\, \nabla \Delta V_h \cdot \nabla \psi$ and with $\nabla \psi \cdot \nabla^2 V_h\, \nabla \Delta V_h$ cancel, and $\nabla^2 V_h : \nabla^3 V_h[\nabla \psi] = \frac12\, \nabla (\nabla^2 V_h : \nabla^2 V_h) \cdot \nabla \psi$.
+
+Order counting of the product in \eqref{eq: defect main}.
+For fixed $x$, the product $(1 - \frac12\, \nabla^2 V_h : \eta^{\otimes 2}) (\Xi_h^{(3)} + \Xi_h^{(5)}) (2\, \nabla \psi \cdot \eta + \frac13\, \nabla^3 \psi : \eta^{\otimes 3})$ is even in $\eta$, and, by \eqref{eq: Vh bounds} and the bound $K$ on the derivatives of $\psi$, its coefficients are bounded by $C K$. Since $\mathbb E|\eta|^b \Le C h^{b/2}$, we count a term of the product with the factor $h^a$ and $b$ factors of $\eta$ as of order $h^{a + b/2}$. The terms of order $h^4$ and higher have expectations bounded by $C K h^4$, the term of order $h^2$ is $2\, \Xi_h^{(3)}\, (\nabla \psi \cdot \eta)$, and the terms of order $h^3$ are $\frac13\, \Xi_h^{(3)}\, (\nabla^3 \psi : \eta^{\otimes 3})$, $2\, \Xi_h^{(5)}\, (\nabla \psi \cdot \eta)$ and $-(\nabla^2 V_h : \eta^{\otimes 2})\, \Xi_h^{(3)}\, (\nabla \psi \cdot \eta)$. Counting the pairings of the factors of $\chi$ in the expectations of the terms of order $h^2$ and $h^3$ gives \eqref{eq: defect pairings}, so that the expectations of the terms of order $h^3$ with $\Xi_h^{(5)}$ and with $\nabla^2 V_h : \eta^{\otimes 2}$ cancel, and \eqref{eq: defect pairings} gives \eqref{eq: defect main}.
+\end{comment}
+
+It remains to bound the three remainders in the comparison of \eqref{eq: defect tested} with \eqref{eq: defect main}: $\mathcal R_1$ from the approximation of $(\nu_h(x + \eta)\, \nu_h(x - \eta))^{1/2}$, $\mathcal R_2$ from $\Xi_h^{(7)}$, and $\mathcal R_3$ from $\varrho_4^{\psi}$. The remainders are defined as
+\begin{equation}
+\begin{aligned}
+    \mathcal R_1(x, \eta) & := \Lambda_h(x) \Bigl( \bigl( \nu_h(x + \eta)\, \nu_h(x - \eta) \bigr)^{\frac12} - \nu_h(x) \Bigl( 1 - \frac12\, \nabla^2 V_h : \eta^{\otimes 2} \Bigr) \Bigr) \\
+    & \quad \times \bigl( \Xi_h^{(3)} + \Xi_h^{(5)} \bigr) \Bigl( 2\, \nabla \psi \cdot \eta + \frac13\, \nabla^3 \psi : \eta^{\otimes 3} \Bigr) , \\
+    \mathcal R_2(x, \eta) & := \Lambda_h(x) \bigl( \nu_h(x + \eta)\, \nu_h(x - \eta) \bigr)^{\frac12}\, \Xi_h^{(7)}(x, \eta) \Bigl( 2\, \nabla \psi \cdot \eta + \frac13\, \nabla^3 \psi : \eta^{\otimes 3} \Bigr) , \\
+    \mathcal R_3(x, \eta) & := \mathfrak P_h(x, \eta)\, \varrho_4^{\psi}(x, \eta) .
+\end{aligned}
+    \label{eq: defect remainders}
+\end{equation}
+Inserting these three approximations into $\mathfrak P_h(x, \eta)\, (\psi(x + \eta) - \psi(x - \eta))$ gives
+\begin{equation}
+\begin{aligned}
+    & \mathfrak P_h(x, \eta)\, \bigl( \psi(x + \eta) - \psi(x - \eta) \bigr) - \mathcal R_1(x, \eta) - \mathcal R_2(x, \eta) - \mathcal R_3(x, \eta) \\
+    & \quad = \Lambda_h(x)\, \nu_h(x) \Bigl( 1 - \frac12\, \nabla^2 V_h : \eta^{\otimes 2} \Bigr) \bigl( \Xi_h^{(3)} + \Xi_h^{(5)} \bigr) \Bigl( 2\, \nabla \psi \cdot \eta + \frac13\, \nabla^3 \psi : \eta^{\otimes 3} \Bigr) .
+\end{aligned}
+    \label{eq: defect split}
+\end{equation}
+
+For $\mathcal R_1$ and $\mathcal R_2$, \eqref{eq: Lambda bounds}, \eqref{eq: Xi parts} with \eqref{eq: Vh bounds}, the bound $K$ on the derivatives of $\psi$, \eqref{eq: midpoint weight} for $\mathcal R_1$ and \eqref{eq: midpoint weight bound} for $\mathcal R_2$ give, for $x, \eta \in \mathbb R^d$,
+\begin{equation}
+    |\mathcal R_1(x, \eta)| \Le C K (|\eta|^2 + h)^4 (1 + |\eta|^8)\, e^{-\frac m{64} |x|^2} , \qquad |\mathcal R_2(x, \eta)| \Le C K (|\eta|^2 + h)^4 (1 + |\eta|^2)\, e^{-\frac m{64} |x|^2} .
+    \label{eq: R1 R2 bounds}
+\end{equation}
+Since $\mathbb E[(|\eta|^2 + h)^4 (1 + |\eta|^8)] \Le C h^4$, \eqref{eq: R1 R2 bounds} gives $\mathbb E|\mathcal R_1(x, \eta)| + \mathbb E|\mathcal R_2(x, \eta)| \Le C K h^4 e^{-\frac m{64} |x|^2}$. By \eqref{eq: psi remainder},
+\begin{equation*}
+    \int_{\mathbb R^d} \mathbb E\bigl[ \mathcal R_3(x, \eta) \bigr] \D x = \int_0^1 \frac{(1 - s)^3}{6}\, \mathbb E\Bigl[ \int_{\mathbb R^d} \mathfrak P_h(x, \eta) \bigl( \nabla^4 \psi(x + s\eta) - \nabla^4 \psi(x - s\eta) \bigr) : \eta^{\otimes 4}\, \D x \Bigr] \D s ,
+\end{equation*}
+and, for $s \in [0, 1]$, the substitutions $x = z \mp s\eta$ give
+\begin{equation*}
+    \int_{\mathbb R^d} \mathfrak P_h(x, \eta) \bigl( \nabla^4 \psi(x + s\eta) - \nabla^4 \psi(x - s\eta) \bigr) : \eta^{\otimes 4}\, \D x = \int_{\mathbb R^d} \bigl( \mathfrak P_h(z - s\eta, \eta) - \mathfrak P_h(z + s\eta, \eta) \bigr)\, \nabla^4 \psi(z) : \eta^{\otimes 4}\, \D z .
+\end{equation*}
+The identity $\mathfrak P_h(z - s\eta, \eta) - \mathfrak P_h(z + s\eta, \eta) = -\int_{-s}^{s} \nabla_x \mathfrak P_h(z + r\eta, \eta) \cdot \eta\, \D r$ and \eqref{eq: P gradient} then give
+\begin{equation*}
+    \Bigl| \int_{\mathbb R^d} \mathfrak P_h(x, \eta) \bigl( \nabla^4 \psi(x + s\eta) - \nabla^4 \psi(x - s\eta) \bigr) : \eta^{\otimes 4}\, \D x \Bigr| \Le C K |\eta|^5 (1 + |\eta|)^2 \bigl( |\eta|^3 + h |\eta| \bigr) ,
+\end{equation*}
+and $\mathbb E\big[|\eta|^5 (1 + |\eta|)^2 (|\eta|^3 + h |\eta|)\big] \Le C h^4$. Hence
+\begin{equation}
+    \Bigl| \int_{\mathbb R^d} \mathbb E\bigl[ \mathcal R_1(x, \eta) \bigr] \D x \Bigr| + \Bigl| \int_{\mathbb R^d} \mathbb E\bigl[ \mathcal R_2(x, \eta) \bigr] \D x \Bigr| + \Bigl| \int_{\mathbb R^d} \mathbb E\bigl[ \mathcal R_3(x, \eta) \bigr] \D x \Bigr| \Le C K h^4 .
+    \label{eq: defect remainder bounds}
+\end{equation}
+Combining \eqref{eq: defect tested}, \eqref{eq: defect split}, \eqref{eq: defect main} and the remainder estimates \eqref{eq: defect remainder bounds} gives
+\begin{equation}
+    \Bigl| \nu_h\bigl( \widebar{\mathcal P}_h \psi - \psi \bigr) - \frac{h^3}{24} \int_{\mathbb R^d} \Lambda_h(x)\, \nu_h(x)\, \nabla^3 \psi(x) : \nabla^3 V_h(x)\, \D x \Bigr| \Le C K h^4 .
+    \label{eq: defect collected}
+\end{equation}
+
+Finally, we pass from \eqref{eq: defect collected} to \eqref{eq: target defect}. By \eqref{eq: Lambda bounds}, $\norm{\nabla^3 V_h(x) - \nabla^3 U(x)} \Le C h (1 + |x|)$ from \eqref{eq: Vh bounds}, the moments of $\nu_h$ from \eqref{eq: second target bounds} and $\int_{\mathbb R^d} |\nu_h(x) - \pi(x)|\, \D x \Le C h$ from \eqref{eq: target expansion},
+\begin{equation*}
+    \Bigl| \int_{\mathbb R^d} \Lambda_h(x)\, \nu_h(x)\, \nabla^3 \psi(x) : \nabla^3 V_h(x)\, \D x - \pi\bigl( \nabla^3 \psi : \nabla^3 U \bigr) \Bigr| \Le C K h .
+\end{equation*}
+This bound and \eqref{eq: defect collected} give \eqref{eq: target defect}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm: bias}}
+\label{app: bias proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm: bias}]
+Let $h \in (0,h_0]$ and $P \Ge 2$. Lemma~\ref{lem: invariant} gives the unique invariant distribution $\mu_h$ of NC-SGLM, with $\mu_h(|y|^{12}) \Le C$. By \eqref{eq: numerical invariant} and \eqref{eq: modified test function}, $\pi_h(f) = \mu_h(\tilde f_h)$ and $\widebar\pi_h(f) = \widebar\mu_h(\tilde f_h)$.
+
+We split the bias $\pi_h(f) - \pi(f)$ into the bias $\widebar\pi_h(f) - \pi(f)$ of the LM discretization and the error $\pi_h(f) - \widebar\pi_h(f)$ of the random batch, and show
+\begin{equation}
+    \Bigl| \widebar\pi_h(f) - \pi(f) - \frac{h^2}{24}\, \pi\bigl( \nabla^3 \phi_0 : \nabla^3 U \bigr) \Bigr| \Le C L h^3
+    \label{eq: lm part}
+\end{equation}
+and
+\begin{equation}
+    \bigl| \pi_h(f) - \widebar\pi_h(f) \bigr| \Le C L\, \frac{h^2}{P} ,
+    \label{eq: batch part}
+\end{equation}
+which together give \eqref{eq: bias}. Both proofs use a solution of the discrete Poisson equation \eqref{eq: lm discrete poisson} of LM, constructed with Lemma~\ref{lem: lm ergodicity}.
+
+We first solve the discrete Poisson equation of LM with the right side $h (\tilde f_h - \widebar\mu_h(\tilde f_h))$, starting from the modified discrete Poisson solution $\tilde\phi_h$ of \eqref{eq: modified poisson}. Let
+\begin{equation}
+    \tilde F^\star := \tilde\phi_h - \widebar{\mathcal P}_h \tilde\phi_h - h \bigl( \tilde f_h - \tilde\pi_h(\tilde f_h) \bigr) .
+    \label{eq: tilde F star}
+\end{equation}
+For the initial state $Y_0 = y$, \eqref{eq: modified poisson}, \eqref{eq: one step operators} and \eqref{eq: modified semigroup} give
+\begin{equation*}
+    \tilde F^\star(y) = \bigl( e^{h \tilde{\mathcal L}_h} \tilde\phi_h \bigr)(y) - (\widebar{\mathcal P}_h \tilde\phi_h)(y) = \mathbb E\bigl[ \tilde\phi_h(\tilde Y_0(h)) - \tilde\phi_h(Y_0 + \widebar D_0) \bigr] .
+\end{equation*}
+Hence $-\tilde F^\star(y)$ is the local weak error of one step of LM against the modified dynamics. By \eqref{eq: modified class bounds}, Lemma~\ref{lem: local} with $g = \nabla U$, $G = \tilde\phi_h$ and $k = 0$ gives, for the norm $\norm{\cdot}_{\mathrm w}$ of \eqref{eq: weighted norm},
+\begin{equation}
+    |\tilde F^\star(y)| \Le C L h^3 (1 + |y|)^6 , \qquad \norm{\tilde F^\star}_{\mathrm w} \Le C L h^3 , \qquad y \in \mathbb R^d .
+    \label{eq: F bound}
+\end{equation}
+By \eqref{eq: F bound}, Lemma~\ref{lem: lm ergodicity} with $F = \tilde F^\star$ gives a solution $\tilde\Phi_h^\star$ with
+\begin{equation}
+    |\tilde\Phi_h^\star(y)| \Le C L h^2 (1 + |y|^6) , \qquad \tilde\Phi_h^\star - \widebar{\mathcal P}_h \tilde\Phi_h^\star = \tilde F^\star - \widebar\mu_h(\tilde F^\star) , \qquad y \in \mathbb R^d .
+    \label{eq: Phi}
+\end{equation}
+Integrating \eqref{eq: tilde F star} against the invariant distribution $\widebar\mu_h$ of LM gives
+\begin{equation}
+    \widebar\mu_h(\tilde F^\star) - h\, \tilde\pi_h(\tilde f_h) = -h\, \widebar\mu_h(\tilde f_h) ,
+    \label{eq: F mean}
+\end{equation}
+so that \eqref{eq: tilde F star}, \eqref{eq: Phi} and \eqref{eq: F mean} give
+\begin{equation}
+    (\tilde\phi_h - \tilde\Phi_h^\star) - \widebar{\mathcal P}_h (\tilde\phi_h - \tilde\Phi_h^\star) = h \bigl( \tilde f_h - \widebar\mu_h(\tilde f_h) \bigr) .
+    \label{eq: Phi poisson}
+\end{equation}
+
+We then compare $\tilde\phi_h$ with the solution $\phi_0$ in \eqref{eq: poisson solution} of the Poisson equation \eqref{eq: poisson}, which satisfies \eqref{eq: phi0 bounds} by Lemma~\ref{lem: regular}. For the initial state $Y_0 = y$, the symmetry of $\chi_0$, Taylor's formula for $\nabla U$ about $y$ to the order $1$ and \eqref{eq: lm step bound} give, for the LM step $\widebar D_0$,
+\begin{equation}
+\begin{gathered}
+    \bigl| \mathbb E[\widebar D_0] + h\, \nabla U(y) \bigr| \Le C h^2 , \qquad
+    \bigl\| \mathbb E\bigl[ (\widebar D_0)^{\otimes 2} \bigr] - 2h I_d \bigr\| \Le C h^2 (1 + |y|)^2 , \\
+    \bigl\| \mathbb E\bigl[ (\widebar D_0)^{\otimes 3} \bigr] \bigr\| \Le C h^2 (1 + |y|)^3 , \qquad
+    \mathbb E|\widebar D_0|^4 \Le C h^2 (1 + |y|)^4 .
+\end{gathered}
+    \label{eq: lm step moments}
+\end{equation}
+By \eqref{eq: phi0 bounds} and \eqref{eq: lm step moments}, Taylor's formula for $\phi_0$ about $y$ to the order $3$ gives
+\begin{equation}
+    \bigl| (\widebar{\mathcal P}_h \phi_0)(y) - \phi_0(y) - h\, (\mathcal L \phi_0)(y) \bigr| \Le C L h^2 (1 + |y|)^4 .
+    \label{eq: phi0 one step}
+\end{equation}
+
+By \eqref{eq: tilde F star} and the Poisson equation \eqref{eq: poisson},
+\begin{equation}
+    (\tilde\phi_h - \phi_0) - \widebar{\mathcal P}_h (\tilde\phi_h - \phi_0) - h \bigl( \pi(f) - \tilde\pi_h(\tilde f_h) \bigr) = \tilde F^\star + \bigl( \widebar{\mathcal P}_h \phi_0 - \phi_0 - h\, \mathcal L \phi_0 \bigr) + h (\tilde f_h - f) .
+    \label{eq: difference defect}
+\end{equation}
+By \eqref{eq: F bound}, \eqref{eq: phi0 one step} and $|\tilde f_h - f| \Le \frac{dLh}4$ from \eqref{eq: f bounds}, the right side $F^\star$ of \eqref{eq: difference defect} satisfies $\norm{F^\star}_{\mathrm w} \Le C L h^2$. Lemma~\ref{lem: lm ergodicity} with $F = F^\star$ gives a solution $\Phi_h^\star$ with
+\begin{equation}
+    |\Phi_h^\star(y)| \Le C L h (1 + |y|^6) , \qquad \Phi_h^\star - \widebar{\mathcal P}_h \Phi_h^\star = F^\star - \widebar\mu_h(F^\star) , \qquad y \in \mathbb R^d .
+    \label{eq: Phi0}
+\end{equation}
+Integrating \eqref{eq: difference defect} against $\widebar\mu_h$ shows that the constant $h(\pi(f) - \tilde\pi_h(\tilde f_h))$ equals $-\widebar\mu_h(F^\star)$. Hence, by \eqref{eq: difference defect} and \eqref{eq: Phi0}, $\tilde\phi_h - \phi_0 - \Phi_h^\star$ is invariant under $\widebar{\mathcal P}_h$. Since $\tilde\phi_h$ and $\phi_0$ have bounded gradients, \eqref{eq: Phi0} gives $\norm{\tilde\phi_h - \phi_0 - \Phi_h^\star}_{\mathrm w} < \infty$, and \eqref{eq: lm ergodicity} as $n \to \infty$ shows that $\tilde\phi_h - \phi_0 - \Phi_h^\star$ is a constant $c_h \in \mathbb R$, that is,
+\begin{equation}
+    \tilde\phi_h - \phi_0 = \Phi_h^\star + c_h .
+    \label{eq: solutions difference}
+\end{equation}
+
+To prove \eqref{eq: lm part}, we compare $\widebar\mu_h(\tilde f_h)$ with $\nu_h(\tilde f_h)$ by Lemma~\ref{lem: target defect} and $\nu_h(\tilde f_h)$ with $\pi(f)$ by Lemma~\ref{lem: target shift}, and then replace $\tilde\phi_h$ by $\phi_0$ in the resulting coefficient of $h^2$. Integrating \eqref{eq: Phi poisson} against $\nu_h$ gives
+\begin{equation}
+    \widebar\mu_h(\tilde f_h) - \nu_h(\tilde f_h) = \frac1h\, \nu_h\bigl( \widebar{\mathcal P}_h \tilde\phi_h - \tilde\phi_h \bigr) - \frac1h \int_{\mathbb R^d} \bigl( (\widebar{\mathcal P}_h^* \nu_h)(x) - \nu_h(x) \bigr)\, \tilde\Phi_h^\star(x)\, \D x .
+    \label{eq: lm nu identity}
+\end{equation}
+Since $\nu_h(\tilde f_h) = (\nu_h * \mathcal N(0, \frac h2 I_d))(f)$ and $|f(x) - f(0)| \Le L|x|$, Lemma~\ref{lem: target shift} gives $|\nu_h(\tilde f_h) - \pi(f)| \Le C L h^3$. By \eqref{eq: modified class bounds}, $\tilde\phi_h$ satisfies the hypothesis of Lemma~\ref{lem: target defect} with $K = C L$. The bounds \eqref{eq: target defect} with $\psi = \tilde\phi_h$ and \eqref{eq: target defect weighted}, the bound on $\tilde\Phi_h^\star$ in \eqref{eq: Phi} and the bound on $\nu_h(\tilde f_h) - \pi(f)$ turn \eqref{eq: lm nu identity} into
+\begin{equation}
+    \Bigl| \widebar\pi_h(f) - \pi(f) - \frac{h^2}{24}\, \pi\bigl( \nabla^3 \tilde\phi_h : \nabla^3 U \bigr) \Bigr| \Le C L h^3 .
+    \label{eq: lm part tilde}
+\end{equation}
+
+To replace $\tilde\phi_h$ by $\phi_0$ in the coefficient $\pi(\nabla^3 \tilde\phi_h : \nabla^3 U)$, we write $\pi(\nabla^3 \psi : \nabla^3 U)$ as $\pi(W_3\, \psi)$ for $\psi = \tilde\phi_h$ and $\psi = \phi_0$, where $W_3$ is defined as
+\begin{equation}
+    W_3 := -e^{U} \sum_{i,j,k=1}^d \partial_i \partial_j \partial_k \bigl( e^{-U}\, \partial_i \partial_j \partial_k U \bigr) .
+    \label{eq: W3}
+\end{equation}
+Since $e^{U} \partial_i (e^{-U}\, \cdot\,) = \partial_i - \partial_i U$, the function $W_3$ in \eqref{eq: W3} is a polynomial of degree at most $3$ in $\nabla U$ with coefficients formed by the derivatives of $U$ of orders $2$ to $6$. Hence \eqref{eq: U bounds} gives
+\begin{equation}
+    |W_3(x)| \Le C (1 + |x|)^3 , \qquad x \in \mathbb R^d .
+    \label{eq: W3 growth}
+\end{equation}
+Let $\psi \in C^3(\mathbb R^d)$ have derivatives of orders $0$ to $3$ that grow at most polynomially. Since $\pi(x) \Le C e^{-m|x|^2/8}$ \citep[Lemma~11]{ye2026sglm}, integrating by parts $3$ times in $\int_{\mathbb R^d} \psi\, W_3\, e^{-U}\, \D x$ gives
+\begin{equation}
+    \pi(W_3\, \psi) = \pi\bigl( \nabla^3 \psi : \nabla^3 U \bigr) .
+    \label{eq: W3 ibp}
+\end{equation}
+In particular, $\pi(W_3) = 0$, so that \eqref{eq: solutions difference} and \eqref{eq: W3 ibp} with $\psi = \tilde\phi_h$ and $\psi = \phi_0$ give
+\begin{equation}
+    \pi\bigl( \nabla^3 \tilde\phi_h : \nabla^3 U \bigr) - \pi\bigl( \nabla^3 \phi_0 : \nabla^3 U \bigr) = \pi\bigl( W_3\, (\tilde\phi_h - \phi_0) \bigr) = \pi\bigl( W_3\, \Phi_h^\star \bigr) .
+    \label{eq: coefficient difference}
+\end{equation}
+By \eqref{eq: Phi0} and \eqref{eq: W3 growth}, $|\pi(W_3\, \Phi_h^\star)| \Le C L h$. Hence \eqref{eq: coefficient difference} and \eqref{eq: lm part tilde} give \eqref{eq: lm part}.
+
+To prove \eqref{eq: batch part}, we first check the hypothesis of Lemma~\ref{lem: one step comparison} with $K = C L$ for the solution $\tilde\phi_h - \tilde\Phi_h^\star$ of \eqref{eq: Phi poisson}. By \eqref{eq: U bounds}, the state $y + \widebar D_0$ after the LM step from the initial state $Y_0 = y$ satisfies $\norm{\nabla_y^j (y + \widebar D_0)} \Le C$ for $j = 1, 2, 3$. Then \eqref{eq: modified class bounds}, \eqref{eq: f bounds} and the chain rule under the expectation in \eqref{eq: one step operators} give
+\begin{equation}
+    \norm{\nabla^j (\widebar{\mathcal P}_h \tilde\phi_h)}_\infty + \norm{\nabla^j \tilde F^\star}_\infty \Le C L , \qquad j = 2, 3 .
+    \label{eq: F derivatives}
+\end{equation}
+By \eqref{eq: Phi}, $\tilde\Phi_h^\star = \tilde F^\star - \widebar\mu_h(\tilde F^\star) + \widebar{\mathcal P}_h \tilde\Phi_h^\star$ and $\norm{\tilde\Phi_h^\star}_{\mathrm w} \Le C L h^2$. Lemma~\ref{lem: lm semigroup} with $F = \tilde\Phi_h^\star$ and \eqref{eq: F derivatives} then give $\tilde\Phi_h^\star \in C^3(\mathbb R^d)$ and, for $j = 2, 3$,
+\begin{equation*}
+    \bigl\| \nabla^j (\tilde\phi_h - \tilde\Phi_h^\star)(y) \bigr\| \Le \norm{\nabla^j \tilde\phi_h}_\infty + \norm{\nabla^j \tilde F^\star}_\infty + \norm{\nabla^j (\widebar{\mathcal P}_h \tilde\Phi_h^\star)(y)} \Le C L + C L h^{2 - \frac j2} (1 + |y|)^6 \Le C L (1 + |y|)^6 .
+\end{equation*}
+Integrating \eqref{eq: Phi poisson} against the invariant distribution $\mu_h$ and applying Lemma~\ref{lem: one step comparison} with $G = \tilde\phi_h - \tilde\Phi_h^\star$ give
+\begin{equation*}
+    h\, \bigl| \mu_h(\tilde f_h) - \widebar\mu_h(\tilde f_h) \bigr| = \Bigl| \mu_h\Bigl( \mathcal P_h (\tilde\phi_h - \tilde\Phi_h^\star) - \widebar{\mathcal P}_h (\tilde\phi_h - \tilde\Phi_h^\star) \Bigr) \Bigr| \Le C L\, \frac{h^3}{P}\, \mu_h\bigl( (1 + |y|)^{10} \bigr) \Le C L\, \frac{h^3}{P} .
+\end{equation*}
+Dividing by $h$ gives \eqref{eq: batch part}.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm: capping}: capping probability}
+\label{app: capping}
+
+The proof bounds the largest eigenvalue of $\hat{\mathcal C}_P(x;\bm\xi)$ by a sum of $P$ independent terms, bounds the probability of \eqref{eq: capping condition} at a fixed $x$ through the moments of this sum, and integrates the result against $\pi$.
+
+\begin{proof}[Proof of Theorem~\ref{thm: capping}]
+Fix $x \in \mathbb R^d$. Since $\hat{\mathcal C}_P(x;\bm\xi)$ is positive semidefinite and $\hat g_P(x;\bm\xi)$ minimizes $v \mapsto \sum_{p=1}^P |g(x;\xi^{(p)}) - v|^2$, \eqref{eq: covariance approximation} gives
+\begin{equation}
+    \lambda_{\max}\bigl( \hat{\mathcal C}_P(x;\bm\xi) \bigr) \Le \frac1{P(P-1)} \sum_{p=1}^P |g(x;\xi^{(p)}) - \nabla U(x)|^2 ,
+    \label{eq: capping trace}
+\end{equation}
+where each term of the sum has the mean $\mathrm{Tr}[\mathcal C(x)] \Le M^2 (1 + |x|)^2$ by \eqref{eq: covariance trace}.
+
+To prove \eqref{eq: capping probability}, we first consider $x$ with $\mathrm{Tr}[\mathcal C(x)] \Le (P-1)/h$. By \eqref{eq: capping trace}, $\lambda_{\max}(\hat{\mathcal C}_P(x;\bm\xi)) > \frac2h$ implies
+\begin{equation*}
+    \sum_{p=1}^P \Bigl( |g(x;\xi^{(p)}) - \nabla U(x)|^2 - \mathrm{Tr}[\mathcal C(x)] \Bigr) > \frac{2P(P-1)}h - P\, \mathrm{Tr}[\mathcal C(x)] \Ge \frac{P(P-1)}h .
+\end{equation*}
+The $P$ terms are independent with mean $0$, and \eqref{eq: g bounds}, \eqref{eq: U bounds} and the Marcinkiewicz--Zygmund inequality give
+\begin{equation*}
+    \mathbb E_{\bm\xi}\biggl[ \Bigl| \sum_{p=1}^P \Bigl( |g(x;\xi^{(p)}) - \nabla U(x)|^2 - \mathrm{Tr}[\mathcal C(x)] \Bigr) \Bigr|^{12} \biggr] \Le C P^6 (1 + |x|)^{24} ,
+\end{equation*}
+and Markov's inequality gives
+\begin{equation*}
+    \mathbb P_{\bm\xi}\biggl( \lambda_{\max}\bigl( \hat{\mathcal C}_P(x;\bm\xi) \bigr) > \frac2h \biggr) \Le \Bigl( \frac{h}{P(P-1)} \Bigr)^{12} C P^6 (1 + |x|)^{24} = C \biggl( \frac{h}{\sqrt P\, (P-1)} \biggr)^{12} (1 + |x|)^{24} .
+\end{equation*}
+If instead $\mathrm{Tr}[\mathcal C(x)] > (P-1)/h$, then $M^2 h (1 + |x|)^2/(P-1) > 1$, so that, with $h \Le 1$ and $P \Le 2(P-1)$,
+\begin{equation*}
+    \mathbb P_{\bm\xi}\biggl( \lambda_{\max}\bigl( \hat{\mathcal C}_P(x;\bm\xi) \bigr) > \frac2h \biggr) \Le \biggl( \frac{M^2 h (1 + |x|)^2}{P-1} \biggr)^{18} \Le C \biggl( \frac{h}{\sqrt P\, (P-1)} \biggr)^{12} (1 + |x|)^{36} .
+\end{equation*}
+In both cases,
+\begin{equation*}
+    \mathbb P_{\bm\xi}\biggl( \lambda_{\max}\bigl( \hat{\mathcal C}_P(x;\bm\xi) \bigr) > \frac2h \biggr) \Le C \biggl( \frac{h}{\sqrt P\, (P-1)} \biggr)^{12} (1 + |x|)^{36} ,
+\end{equation*}
+and integrating against $\pi$, whose moments are bounded \citep[Lemma~11]{ye2026sglm}, gives \eqref{eq: capping probability}.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm: gaussian bias}: explicit coefficient under Gaussian noise}
+\label{app: gaussian}
+
+The proof of Theorem~\ref{thm: gaussian bias} refines the proof of Theorem~\ref{thm: bias} under Assumption~\ref{ass: gaussian}. The bound \eqref{eq: lm part} already gives the LM coefficient $\mathsf K^{\mathrm{LM}}(f)$, and it remains to refine \eqref{eq: batch part} to $|\pi_h(f) - \widebar\pi_h(f) - \frac{h^2}P\, \mathsf K^{\mathrm{SG}}(f)| \Le C L h^{5/2}/P$. Appendix~\ref{app: gaussian setting} checks that Theorem~\ref{thm: bias}, its proof and the lemmas of Appendices~\ref{app: tools} and~\ref{app: bias} apply under Assumption~\ref{ass: gaussian}, Appendix~\ref{app: gaussian one step} expands one step of NC-SGLM against one step of LM to the order $h^3$, and Appendix~\ref{app: gaussian proof} compares $\mu_h$ with $\pi$ and combines these results. Throughout this appendix, the noise corrector $\mathcal S_h$ satisfies the polynomial bound \eqref{eq: corrector conditions} and the additional polynomial bound \eqref{eq: corrector square}, and $h_0$ satisfies the conditions of Appendix~\ref{app: bias}.
+
+\subsection{Setting under Gaussian noise}
+\label{app: gaussian setting}
+
+This subsection writes the batch gradient and the batch approximation in terms of the mean of the batch and a matrix independent of this mean, and bounds the moments of the mean, of the batch approximation and of the difference between the noise factor and $I_d$. It then bounds the derivatives of the covariance $\mathcal C$ and checks that Assumption~\ref{ass: g} holds under Assumption~\ref{ass: gaussian}.
+
+Under Assumption~\ref{ass: gaussian}, the batch gradient \eqref{eq: batch gradient} and the batch approximation \eqref{eq: covariance approximation} depend on a batch $\bm\xi = (\xi^{(1)}, \dots, \xi^{(P)})$ of $P$ independent vectors drawn from $\mathcal N(0, I_d)$ through its mean $\hat\xi$ and the matrix $\hat\Sigma$,
+\begin{equation}
+    \hat\xi := \frac1P \sum_{p=1}^P \xi^{(p)} , \qquad
+    \hat\Sigma := \frac1{P-1} \sum_{p=1}^P \bigl( \xi^{(p)} - \hat\xi \bigr)^{\otimes 2} ,
+    \label{eq: batch statistics}
+\end{equation}
+since \eqref{eq: gaussian noise} gives
+\begin{equation}
+    \hat g_P(x;\bm\xi) = \nabla U(x) + \eta(x)\, \hat\xi , \qquad
+    \hat{\mathcal C}_P(x;\bm\xi) = \frac1P\, \eta(x)\, \hat\Sigma\, \eta(x)^\top , \qquad x \in \mathbb R^d .
+    \label{eq: gaussian batch}
+\end{equation}
+The vectors $\hat\xi$ and $\xi^{(p)} - \hat\xi$, $p = 1, \dots, P$, form a Gaussian vector, and $\mathbb E[\hat\xi\, (\xi^{(p)} - \hat\xi)^\top] = 0$ for every $p$, so $\hat\xi$ and $\hat\Sigma$ are independent. Since $\hat\xi \sim \mathcal N(0, \frac1P I_d)$,
+\begin{equation}
+    \mathbb E\bigl[ \hat\xi \bigr] = 0 , \qquad
+    \mathbb E\bigl[ \hat\xi^{\otimes 3} \bigr] = 0 , \qquad
+    \mathbb E\bigl[ |\hat\xi|^q \bigr] \Le \frac C{P^{\frac q2}} , \quad 1 \Le q \Le 12 .
+    \label{eq: batch mean moments}
+\end{equation}
+Since $\hat\Sigma$ is positive semidefinite and $\sum_{p=1}^P |\xi^{(p)} - \hat\xi|^2 \Le \sum_{p=1}^P |\xi^{(p)}|^2$, Jensen's inequality and $P \Le 2(P-1)$ give $\mathbb E[\norm{\hat\Sigma}^r] \Le \mathbb E[\mathrm{Tr}[\hat\Sigma]^r] \Le 2^r\, \mathbb E[|\xi^{(1)}|^{2r}] \Le C$ for $1 \Le r \Le 12$. Hence \eqref{eq: gaussian batch}, \eqref{eq: eta bounds} and \eqref{eq: factor bounds} give, for every $x \in \mathbb R^d$ and $1 \Le r \Le 12$,
+\begin{equation}
+    \mathbb E\bigl[ \norm{\hat{\mathcal C}_P(x;\bm\xi)}^r \bigr] + h^{-r}\, \mathbb E\Bigl[ \Bigl\| \mathcal S_h\bigl( \hat{\mathcal C}_P(x;\bm\xi) \bigr) - I_d \Bigr\|^r \Bigr] \Le \frac C{P^r} .
+    \label{eq: gaussian factor}
+\end{equation}
+Since $\mathcal C = \eta\, \eta^\top$ under Assumption~\ref{ass: gaussian}, the Leibniz rule and \eqref{eq: eta bounds} give
+\begin{equation}
+    \max_{0 \Le i \Le 4}\, \norm{\nabla^i \mathcal C(x)} \Le 16 M^2 , \qquad x \in \mathbb R^d .
+    \label{eq: covariance derivatives}
+\end{equation}
+Assumption~\ref{ass: g} holds with $M$ replaced, here and in Assumption~\ref{ass: U}, by a larger constant depending only on $M$ and $d$: by \eqref{eq: U bounds} and \eqref{eq: eta bounds}, $|g(x;\xi)| \Le M (1 + |x|) + M |\xi|$ and $\norm{\nabla g(x;\xi)} \Le M + M |\xi|$, the moments of $|\xi|$ of orders up to $24$ depend only on $d$, and $\norm{\Delta \mathcal C(x)} \Le 16 d M^2$ by \eqref{eq: covariance derivatives}. Hence Theorem~\ref{thm: bias}, its proof and the lemmas of Appendices~\ref{app: tools} and~\ref{app: bias} apply under Assumptions~\ref{ass: U}, \ref{ass: f} and \ref{ass: gaussian}.
+
+\subsection{Expansion of one step of NC-SGLM against one step of LM}
+\label{app: gaussian one step}
+
+Lemma~\ref{lem: gaussian one step} below refines the bound \eqref{eq: one step comparison} on $\mathcal P_h G - \widebar{\mathcal P}_h G$ and expresses the term of order $h^3/P$ of this difference through the operator $\mathcal A$, defined for $G \in C^3(\mathbb R^d)$ as
+\begin{equation}
+    \mathcal A G := \frac18\, \Delta \mathcal C : \nabla^2 G + \frac12\, \nabla \mathcal C : \nabla^3 G + \frac14\, \nabla^2 G : \bigl( \mathcal C\, \nabla^2 U \bigr) ,
+    \label{eq: operator A}
+\end{equation}
+where $\nabla \mathcal C : \nabla^3 G = \sum_{i,j,k=1}^d \partial_k \mathcal C_{ij}\, \partial_i \partial_j \partial_k G$.
+
+\begin{lemma}
+\label{lem: gaussian one step}
+Under Assumptions~\ref{ass: U} and \ref{ass: gaussian}, let $h \in (0,h_0]$ and $P \Ge 2$, and let $K \Ge 0$ and $G \in C^4(\mathbb R^d)$ satisfy $\norm{\nabla^2 G(x)} + \norm{\nabla^3 G(x)} + \norm{\nabla^4 G(x)} \Le K (1 + |x|)^6$ for $x \in \mathbb R^d$. Then the one-step operators $\mathcal P_h$ and $\widebar{\mathcal P}_h$ of \eqref{eq: one step operators} and the operator $\mathcal A$ of \eqref{eq: operator A} satisfy
+\begin{equation}
+    \Bigl| (\mathcal P_h G)(y) - (\widebar{\mathcal P}_h G)(y) - \frac{h^3}P\, (\mathcal A G)(y) \Bigr| \Le C K\, \frac{h^{\frac72}}P\, (1 + |y|)^8 , \qquad y \in \mathbb R^d .
+    \label{eq: gaussian one step}
+\end{equation}
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem: gaussian one step}]
+Fix the initial state $Y_0 = y$, and let $\hat\xi$ and $\hat\Sigma$ be given by \eqref{eq: batch statistics} for the batch $\bm\xi_0$. Since $\chi_0$ is independent of $\bm\xi_0$ and $\hat\xi$ is independent of $\hat\Sigma$, the vectors $\chi_0$ and $\hat\xi$ and the matrix $\hat\Sigma$ are independent. By \eqref{eq: comparison difference} and \eqref{eq: gaussian batch}, the state after one step of NC-SGLM is $Y_1 = Y_0 + \widebar D_0 + \hat\zeta_0$ with
+\begin{equation}
+    \hat\zeta_0 = -h\, \eta(Z_0)\, \hat\xi + \zeta_0 ,
+    \label{eq: gaussian difference}
+\end{equation}
+where $\zeta_0$ is the noise correction of \eqref{eq: step split}. By \eqref{eq: eta bounds}, \eqref{eq: batch mean moments} and \eqref{eq: gaussian factor}, for $1 \Le q \Le 12$,
+\begin{equation}
+    \mathbb E\bigl[ |h\, \eta(Z_0)\, \hat\xi|^q \bigr] \Le C\, \frac{h^q}{P^{\frac q2}} , \qquad
+    \mathbb E\bigl[ |\zeta_0|^q \bigr] \Le C\, \frac{h^{\frac{3q}2}}{P^q} ,
+    \label{eq: gaussian difference moments}
+\end{equation}
+and, by \eqref{eq: lm step bound} and $Z_0 - Y_0 = \sqrt{h/2}\, \chi_0$,
+\begin{equation}
+    |\widebar D_0| + |Z_0 - Y_0| \Le C h^{\frac12} (1 + |Y_0|) (1 + |\chi_0|) .
+    \label{eq: gaussian lm step}
+\end{equation}
+
+Taylor's formula for $G$ about $Y_0 + \widebar D_0$ to the order $3$ gives
+\begin{equation}
+    G(Y_1) - G(Y_0 + \widebar D_0) = \sum_{i=1}^3 \frac1{i!}\, \nabla^i G(Y_0 + \widebar D_0) : \hat\zeta_0^{\otimes i} + \varrho_4^{Y_1} , \qquad
+    |\varrho_4^{Y_1}| \Le \frac K{24} \bigl( 1 + |Y_0 + \widebar D_0| + |\hat\zeta_0| \bigr)^6\, |\hat\zeta_0|^4.
+    \label{eq: gaussian taylor}
+\end{equation}
+The bounds \eqref{eq: gaussian difference moments} and \eqref{eq: gaussian lm step} and H\"older's inequality give $\mathbb E|\varrho_4^{Y_1}| \Le C K\, \frac{h^4}{P^2}\, (1 + |Y_0|)^6$. Inserting \eqref{eq: gaussian difference} into the terms of orders $1$ to $3$ of \eqref{eq: gaussian taylor} gives products of degrees $0$ to $3$ in $\hat\xi$, with coefficients that are functions of $\chi_0$ and $\hat\Sigma$. Since $\hat\xi$ is independent of $\chi_0$ and $\hat\Sigma$, the products of degrees $1$ and $3$ have mean $0$ by \eqref{eq: batch mean moments}. The product of degree $2$ from the term with $\nabla^2 G$ is $\mathcal T_1$ of \eqref{eq: comparison hessian terms}, so that \eqref{eq: comparison batch square} gives
+\begin{equation}
+    \frac12\, \mathbb E\bigl[ \nabla^2 G(Y_0 + \widebar D_0) : \bigl( h\, \eta(Z_0)\, \hat\xi \bigr)^{\otimes 2} \bigr] = \mathbb E[\mathcal T_1] = \frac{h^2}{2P}\, \mathbb E\bigl[ \nabla^2 G(Y_0 + \widebar D_0) : \mathcal C(Z_0) \bigr] .
+    \label{eq: gaussian T1 mean}
+\end{equation}
+By the bound on $\nabla^3 G$, \eqref{eq: gaussian difference moments}, \eqref{eq: gaussian lm step} and H\"older's inequality, the products of degrees $2$ and $0$ from the term with $\nabla^3 G$ satisfy
+\begin{equation}
+    \Bigl| \mathbb E\Bigl[ \frac12\, \nabla^3 G(Y_0 + \widebar D_0)\bigl[ h\, \eta(Z_0)\, \hat\xi,\, h\, \eta(Z_0)\, \hat\xi,\, \zeta_0 \bigr] + \frac16\, \nabla^3 G(Y_0 + \widebar D_0) : \zeta_0^{\otimes 3} \Bigr] \Bigr| \Le C K\, \frac{h^{\frac72}}{P^2}\, (1 + |Y_0|)^6 .
+    \label{eq: gaussian order three}
+\end{equation}
+Inserting the bound on $\mathbb E|\varrho_4^{Y_1}|$, \eqref{eq: gaussian T1 mean} and \eqref{eq: gaussian order three} into \eqref{eq: gaussian taylor} gives
+\begin{equation}
+\begin{aligned}
+    & \Bigl| \mathbb E\Bigl[ G(Y_1) - G(Y_0 + \widebar D_0) - \nabla G(Y_0 + \widebar D_0) \cdot \zeta_0 \\
+    & \quad - \frac12\, \nabla^2 G(Y_0 + \widebar D_0) : \zeta_0^{\otimes 2} - \frac{h^2}{2P}\, \nabla^2 G(Y_0 + \widebar D_0) : \mathcal C(Z_0) \Bigr] \Bigr| \Le C K\, \frac{h^{\frac72}}{P^2}\, (1 + |Y_0|)^6 .
+\end{aligned}
+    \label{eq: gaussian taylor collected}
+\end{equation}
+
+We next estimate the means of the products with $\zeta_0$ in \eqref{eq: gaussian taylor collected}. For $\nabla G(Y_0 + \widebar D_0) \cdot \zeta_0$, \eqref{eq: factor bounds}, the mean in \eqref{eq: covariance approximation} and \eqref{eq: gaussian factor} with $r = 2$ give
+\begin{equation}
+    \Bigl\| \mathbb E\bigl[ \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_0;\bm\xi_0) \bigr) \bigr] - I_d + \frac h{4P}\, \mathcal C(Y_0) \Bigr\| \Le C\, \frac{h^2}{P^2} ,
+    \label{eq: gaussian factor mean}
+\end{equation}
+and the bounds on $\nabla^2 G$ and $\nabla^3 G$, \eqref{eq: U bounds} and \eqref{eq: gaussian lm step} give
+\begin{equation}
+    \Bigl\| \mathbb E\bigl[ \nabla^2 G(Y_0 + \widebar D_0)\, \nabla^2 U(Z_0) \bigr] - \nabla^2 G(Y_0)\, \nabla^2 U(Y_0) \Bigr\| \Le C K h^{\frac12} (1 + |Y_0|)^7 .
+    \label{eq: gaussian hessian product}
+\end{equation}
+Inserting \eqref{eq: gaussian factor mean} and \eqref{eq: gaussian hessian product} into \eqref{eq: zeta gradient term}, with $\norm{\mathcal C(Y_0)} \Le 16 M^2$ of \eqref{eq: covariance derivatives}, gives
+\begin{equation}
+\begin{aligned}
+    & \Bigl| \mathbb E\bigl[ \nabla G(Y_0 + \widebar D_0) \cdot \zeta_0 \bigr] - 2h\, \mathbb E\bigl[ \nabla^2 G(Y_0 + \widebar D_0) \bigr] : \Bigl( \mathbb E\bigl[ \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_0;\bm\xi_0) \bigr) \bigr] - I_d \Bigr) \\
+    & \quad - \frac{h^3}{4P}\, \nabla^2 G(Y_0) : \bigl( \mathcal C(Y_0)\, \nabla^2 U(Y_0) \bigr) \Bigr| \Le C K\, \frac{h^{\frac72}}P\, (1 + |Y_0|)^7 .
+\end{aligned}
+    \label{eq: gaussian zeta gradient}
+\end{equation}
+For $\frac12\, \nabla^2 G(Y_0 + \widebar D_0) : \zeta_0^{\otimes 2}$, since $\mathbb E[\chi_0^{\otimes 2}] = I_d$,
+\begin{equation}
+    \frac12\, \mathbb E\bigl[ \nabla^2 G(Y_0) : \zeta_0^{\otimes 2} \bigr] = h\, \nabla^2 G(Y_0) : \mathbb E\Bigl[ \Bigl( \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_0;\bm\xi_0) \bigr) - I_d \Bigr)^2 \Bigr] .
+    \label{eq: gaussian zeta identity}
+\end{equation}
+By the bound on $\nabla^3 G$, \eqref{eq: gaussian lm step} and \eqref{eq: gaussian factor}, replacing $\nabla^2 G(Y_0)$ by $\nabla^2 G(Y_0 + \widebar D_0)$ on the left side and by $\mathbb E[\nabla^2 G(Y_0 + \widebar D_0)]$ on the right side of \eqref{eq: gaussian zeta identity} gives
+\begin{equation}
+    \Bigl| \frac12\, \mathbb E\bigl[ \nabla^2 G(Y_0 + \widebar D_0) : \zeta_0^{\otimes 2} \bigr] - h\, \mathbb E\bigl[ \nabla^2 G(Y_0 + \widebar D_0) \bigr] : \mathbb E\Bigl[ \Bigl( \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_0;\bm\xi_0) \bigr) - I_d \Bigr)^2 \Bigr] \Bigr| \Le C K\, \frac{h^{\frac72}}{P^2}\, (1 + |Y_0|)^7 .
+    \label{eq: gaussian zeta square}
+\end{equation}
+The terms with the factor $\mathbb E[\nabla^2 G(Y_0 + \widebar D_0)]$ in \eqref{eq: gaussian zeta gradient} and \eqref{eq: gaussian zeta square} add up to
+\begin{equation}
+    h\, \mathbb E\bigl[ \nabla^2 G(Y_0 + \widebar D_0) \bigr] : \Bigl( \mathbb E\Bigl[ \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_0;\bm\xi_0) \bigr)^2 \Bigr] - I_d \Bigr) .
+    \label{eq: gaussian zeta sum}
+\end{equation}
+Since $\mathcal S_h\bigl( \hat{\mathcal C}_P(Y_0;\bm\xi_0) \bigr)$ has the eigenvectors of $\hat{\mathcal C}_P(Y_0;\bm\xi_0)$, the additional polynomial bound \eqref{eq: corrector square} at each eigenvalue of $\hat{\mathcal C}_P(Y_0;\bm\xi_0)$ gives
+\begin{equation*}
+    \Bigl\| \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_0;\bm\xi_0) \bigr)^2 - I_d + \frac h2\, \hat{\mathcal C}_P(Y_0;\bm\xi_0) \Bigr\| \Le \frac{h^3}8\, \bigl\| \hat{\mathcal C}_P(Y_0;\bm\xi_0) \bigr\|^3 ,
+\end{equation*}
+and \eqref{eq: gaussian factor} with $r = 3$ and the mean in \eqref{eq: covariance approximation} give
+\begin{equation}
+    \Bigl\| \mathbb E\Bigl[ \mathcal S_h\bigl( \hat{\mathcal C}_P(Y_0;\bm\xi_0) \bigr)^2 \Bigr] - I_d + \frac h{2P}\, \mathcal C(Y_0) \Bigr\| \Le C\, \frac{h^3}{P^3} .
+    \label{eq: gaussian factor square}
+\end{equation}
+Inserting \eqref{eq: gaussian zeta gradient}--\eqref{eq: gaussian factor square} into \eqref{eq: gaussian taylor collected} gives
+\begin{equation}
+\begin{aligned}
+    & \Bigl| \mathbb E\bigl[ G(Y_1) - G(Y_0 + \widebar D_0) \bigr] - \frac{h^2}{2P}\, \mathbb E\Bigl[ \nabla^2 G(Y_0 + \widebar D_0) : \bigl( \mathcal C(Z_0) - \mathcal C(Y_0) \bigr) \Bigr] \\
+    & \quad - \frac{h^3}{4P}\, \nabla^2 G(Y_0) : \bigl( \mathcal C(Y_0)\, \nabla^2 U(Y_0) \bigr) \Bigr| \Le C K\, \frac{h^{\frac72}}P\, (1 + |Y_0|)^7 .
+\end{aligned}
+    \label{eq: gaussian one step split}
+\end{equation}
+
+It remains to expand the mean with the factor $\mathcal C(Z_0) - \mathcal C(Y_0)$ in \eqref{eq: gaussian one step split}. With $Z_0 - Y_0 = \sqrt{h/2}\, \chi_0$, Taylor's formula for $\mathcal C$ about $Y_0$ to the order $2$ with \eqref{eq: covariance derivatives}, and for $\nabla^2 G$ to the order $1$ with the bound on $\nabla^4 G$, gives
+\begin{equation}
+\begin{gathered}
+    \mathcal C(Z_0) - \mathcal C(Y_0) = \sqrt{\frac h2}\, \nabla \mathcal C(Y_0)[\chi_0] + \frac h4\, \nabla^2 \mathcal C(Y_0)[\chi_0, \chi_0] + \varrho_3^{\chi_0} , \qquad \norm{\varrho_3^{\chi_0}} \Le M^2 h^{\frac32}\, |\chi_0|^3 , \\
+    \nabla^2 G(Y_0 + \widebar D_0) = \nabla^2 G(Y_0) + \nabla^3 G(Y_0)[\widebar D_0] + \varrho_2^{\chi_0} , \qquad \norm{\varrho_2^{\chi_0}} \Le \frac K2 \bigl( 1 + |Y_0| + |\widebar D_0| \bigr)^6\, |\widebar D_0|^2 .
+\end{gathered}
+    \label{eq: gaussian covariance taylor}
+\end{equation}
+In the expansion of $\nabla^2 G(Y_0 + \widebar D_0) : (\mathcal C(Z_0) - \mathcal C(Y_0))$ by \eqref{eq: gaussian covariance taylor}, the term with $\nabla^3 G(Y_0)[\widebar D_0]$ splits by $\widebar D_0 = \sqrt{2h}\, \chi_0 - h\, \nabla U(Z_0)$ of \eqref{eq: lm step}, and the bound on $\nabla^3 G$, \eqref{eq: U bounds}, \eqref{eq: covariance derivatives} and \eqref{eq: gaussian lm step} give
+\begin{equation}
+\begin{gathered}
+    \Bigl| \mathbb E\Bigl[ h\, \nabla^3 G(Y_0)[\nabla U(Z_0)] : \bigl( \mathcal C(Z_0) - \mathcal C(Y_0) \bigr) \Bigr] \Bigr| \Le C K h^{\frac32} (1 + |Y_0|)^7 , \\
+    \Bigl| \mathbb E\Bigl[ \sqrt{2h}\, \nabla^3 G(Y_0)[\chi_0] : \Bigl( \mathcal C(Z_0) - \mathcal C(Y_0) - \sqrt{\frac h2}\, \nabla \mathcal C(Y_0)[\chi_0] \Bigr) \Bigr] \Bigr| \Le C K h^{\frac32} (1 + |Y_0|)^6 .
+\end{gathered}
+    \label{eq: gaussian covariance contractions}
+\end{equation}
+Since $\mathbb E[\chi_0] = 0$ and $\mathbb E[\chi_0^{\otimes 2}] = I_d$, \eqref{eq: gaussian covariance taylor}, \eqref{eq: gaussian covariance contractions}, the bound on $\nabla^2 G$, \eqref{eq: covariance derivatives} and \eqref{eq: gaussian lm step} give
+\begin{equation}
+    \Bigl| \mathbb E\Bigl[ \nabla^2 G(Y_0 + \widebar D_0) : \bigl( \mathcal C(Z_0) - \mathcal C(Y_0) \bigr) \Bigr] - \frac h4\, \nabla^2 G(Y_0) : \Delta \mathcal C(Y_0) - h\, \nabla \mathcal C(Y_0) : \nabla^3 G(Y_0) \Bigr| \Le C K h^{\frac32} (1 + |Y_0|)^8 .
+    \label{eq: gaussian covariance mean}
+\end{equation}
+By \eqref{eq: one step operators} with $Y_0 = y$ and \eqref{eq: operator A}, inserting \eqref{eq: gaussian covariance mean} into \eqref{eq: gaussian one step split} gives \eqref{eq: gaussian one step}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm: gaussian bias}}
+\label{app: gaussian proof}
+
+The proof of Theorem~\ref{thm: gaussian bias} replaces the mean of a function under $\mu_h$ by its mean under $\pi$, and Lemma~\ref{lem: lipschitz comparison} bounds the error of this replacement by applying Theorem~\ref{thm: bias} to the heat flow of the function.
+
+\begin{lemma}
+\label{lem: lipschitz comparison}
+Under Assumptions~\ref{ass: U} and \ref{ass: gaussian}, for every $h \in (0,h_0]$ and $P \Ge 2$, the invariant distribution $\mu_h$ of NC-SGLM satisfies, for every $\psi \in C^1(\mathbb R^d)$ with $\norm{\nabla \psi}_\infty < \infty$,
+\begin{equation}
+    |\mu_h(\psi) - \pi(\psi)| \Le C h^{\frac12}\, \norm{\nabla \psi}_\infty .
+    \label{eq: lipschitz comparison}
+\end{equation}
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem: lipschitz comparison}]
+For $\tau \in (0,1]$, we define the heat flow $\psi_\tau$ of $\psi$ by
+\begin{equation}
+    \psi_\tau(x) := \mathbb E\bigl[ \psi( x + \sqrt\tau\, \chi ) \bigr] , \qquad \chi \sim \mathcal N(0, I_d) , \qquad x \in \mathbb R^d .
+    \label{eq: lipschitz heat flow}
+\end{equation}
+Then $\norm{\psi_\tau - \psi}_\infty \Le (\tau d)^{1/2}\, \norm{\nabla \psi}_\infty$, and $j - 1$ Gaussian integrations by parts in $\chi$ in \eqref{eq: lipschitz heat flow} give $\norm{\nabla^j \psi_\tau}_\infty \Le C \tau^{-(j-1)/2}\, \norm{\nabla \psi}_\infty$ for $j = 1, \dots, 4$. Hence Assumption~\ref{ass: f} holds with $\psi_\tau$ in place of $f$ and $C \tau^{-3/2}\, \norm{\nabla \psi}_\infty$ in place of $L$, and Theorem~\ref{thm: bias}, the bound on $\nabla^3 \phi_0$ in \eqref{eq: phi0 bounds} for the test function $\psi_\tau$ and $\norm{\nabla^3 U} \Le M$ give $|\pi_h(\psi_\tau) - \pi(\psi_\tau)| \Le C h^2 \tau^{-3/2}\, \norm{\nabla \psi}_\infty$. By \eqref{eq: numerical invariant}, $\pi_h(\psi_{h/2}) = \mu_h\bigl( (\psi_{h/2})_{h/2} \bigr) = \mu_h(\psi_h)$. Hence the bounds on $\psi_\tau - \psi$ with $\tau = h$ and $\tau = h/2$, and on $\pi_h(\psi_\tau) - \pi(\psi_\tau)$ with $\tau = h/2$, give
+\begin{equation*}
+    |\mu_h(\psi) - \pi(\psi)| \Le \norm{\psi - \psi_h}_\infty + |\pi_h(\psi_{h/2}) - \pi(\psi_{h/2})| + \norm{\psi_{h/2} - \psi}_\infty \Le C h^{\frac12}\, \norm{\nabla \psi}_\infty ,
+\end{equation*}
+which is \eqref{eq: lipschitz comparison}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm: gaussian bias}]
+Let $h \in (0,h_0]$ and $P \Ge 2$. By Appendix~\ref{app: gaussian setting}, the proof of Theorem~\ref{thm: bias} applies and gives the solutions $\tilde\Phi_h^\star$ of \eqref{eq: Phi} and $\Phi_h^\star$ of \eqref{eq: Phi0}, the identity \eqref{eq: solutions difference} and the bound \eqref{eq: lm part}. By \eqref{eq: numerical invariant} and \eqref{eq: modified test function}, $\pi_h(f) - \widebar\pi_h(f) = \mu_h(\tilde f_h) - \widebar\mu_h(\tilde f_h)$. We show
+\begin{equation}
+    \Bigl| \mu_h(\tilde f_h) - \widebar\mu_h(\tilde f_h) - \frac{h^2}P\, \mathsf K^{\mathrm{SG}}(f) \Bigr| \Le C L\, \frac{h^{\frac52}}P ,
+    \label{eq: gaussian batch part}
+\end{equation}
+which, with \eqref{eq: lm part} and \eqref{eq: lm coefficient}, gives \eqref{eq: gaussian bias bound}.
+
+To prove \eqref{eq: gaussian batch part}, we integrate \eqref{eq: Phi poisson} against the invariant distribution $\mu_h$ of NC-SGLM:
+\begin{equation}
+    h \bigl( \mu_h(\tilde f_h) - \widebar\mu_h(\tilde f_h) \bigr) = \mu_h\Bigl( \mathcal P_h (\tilde\phi_h - \tilde\Phi_h^\star) - \widebar{\mathcal P}_h (\tilde\phi_h - \tilde\Phi_h^\star) \Bigr) .
+    \label{eq: gaussian batch identity}
+\end{equation}
+By \eqref{eq: Phi poisson},
+\begin{equation}
+    \tilde\phi_h - \tilde\Phi_h^\star = \bigl( \widebar{\mathcal P}_h \tilde\phi_h + h \tilde f_h \bigr) - \widebar{\mathcal P}_h \tilde\Phi_h^\star - h\, \widebar\mu_h(\tilde f_h) ,
+    \label{eq: gaussian solution split}
+\end{equation}
+where the constant $h\, \widebar\mu_h(\tilde f_h)$ cancels in \eqref{eq: gaussian batch identity}. By the bound on $\tilde\Phi_h^\star$ in \eqref{eq: Phi}, Lemma~\ref{lem: lm semigroup} with $F = \tilde\Phi_h^\star$ gives
+\begin{equation*}
+    \bigl\| \nabla^j (\widebar{\mathcal P}_h \tilde\Phi_h^\star)(y) \bigr\| \Le C L h^{2 - \frac j2} (1 + |y|)^6 \Le C L h^{\frac12} (1 + |y|)^6 , \qquad j = 2, 3 , \qquad y \in \mathbb R^d ,
+\end{equation*}
+and Lemma~\ref{lem: one step comparison} with $G = \widebar{\mathcal P}_h \tilde\Phi_h^\star$ and $K = C L h^{1/2}$, together with $\mu_h(|y|^{12}) \Le C$ of Lemma~\ref{lem: invariant}, gives
+\begin{equation}
+    \Bigl| \mu_h\Bigl( \mathcal P_h (\widebar{\mathcal P}_h \tilde\Phi_h^\star) - \widebar{\mathcal P}_h (\widebar{\mathcal P}_h \tilde\Phi_h^\star) \Bigr) \Bigr| \Le C L\, \frac{h^{\frac72}}P .
+    \label{eq: gaussian Phi part}
+\end{equation}
+By \eqref{eq: U bounds}, the state $y + \widebar D_0$ after the LM step from the initial state $Y_0 = y$ satisfies $\norm{\nabla_y^j (y + \widebar D_0)} \Le C$ for $j = 1, \dots, 4$. Then \eqref{eq: modified class bounds}, \eqref{eq: f bounds} and the chain rule under the expectations in \eqref{eq: one step operators} and \eqref{eq: modified test function} give $\widebar{\mathcal P}_h \tilde\phi_h + h \tilde f_h \in C^4(\mathbb R^d)$ and
+\begin{equation}
+    \norm{\nabla^j (\widebar{\mathcal P}_h \tilde\phi_h + h \tilde f_h)}_\infty \Le C L , \qquad j = 1, \dots, 4 .
+    \label{eq: gaussian smooth parts}
+\end{equation}
+Hence \eqref{eq: gaussian batch identity}--\eqref{eq: gaussian Phi part}, Lemma~\ref{lem: gaussian one step} with $G = \widebar{\mathcal P}_h \tilde\phi_h + h \tilde f_h$ and $K = C L$ of \eqref{eq: gaussian smooth parts} and $\mu_h(|y|^{12}) \Le C$ give
+\begin{equation}
+    \Bigl| h \bigl( \mu_h(\tilde f_h) - \widebar\mu_h(\tilde f_h) \bigr) - \frac{h^3}P\, \mu_h\bigl( \mathcal A (\widebar{\mathcal P}_h \tilde\phi_h + h \tilde f_h) \bigr) \Bigr| \Le C L\, \frac{h^{\frac72}}P .
+    \label{eq: gaussian batch expansion}
+\end{equation}
+By \eqref{eq: gaussian batch expansion}, \eqref{eq: gaussian batch part} follows from
+\begin{equation}
+    \Bigl| \mu_h\bigl( \mathcal A (\widebar{\mathcal P}_h \tilde\phi_h + h \tilde f_h) \bigr) - \mathsf K^{\mathrm{SG}}(f) \Bigr| \Le C L h^{\frac12} .
+    \label{eq: coefficient convergence}
+\end{equation}
+
+To prove \eqref{eq: coefficient convergence}, we first replace $\mu_h$ by $\pi$. By \eqref{eq: operator A}, \eqref{eq: gaussian smooth parts}, \eqref{eq: covariance derivatives} and \eqref{eq: U bounds}, $\norm{\nabla \mathcal A (\widebar{\mathcal P}_h \tilde\phi_h + h \tilde f_h)}_\infty \Le C L$, and Lemma~\ref{lem: lipschitz comparison} with $\psi = \mathcal A (\widebar{\mathcal P}_h \tilde\phi_h + h \tilde f_h)$ gives
+\begin{equation}
+    \Bigl| \mu_h\bigl( \mathcal A (\widebar{\mathcal P}_h \tilde\phi_h + h \tilde f_h) \bigr) - \pi\bigl( \mathcal A (\widebar{\mathcal P}_h \tilde\phi_h + h \tilde f_h) \bigr) \Bigr| \Le C L h^{\frac12} .
+    \label{eq: gaussian mean comparison}
+\end{equation}
+
+It remains to compare $\pi(\mathcal A (\widebar{\mathcal P}_h \tilde\phi_h + h \tilde f_h))$ with $\mathsf K^{\mathrm{SG}}(f)$. By \eqref{eq: tilde F star} and \eqref{eq: solutions difference},
+\begin{equation*}
+    \widebar{\mathcal P}_h \tilde\phi_h + h \tilde f_h = \phi_0 + \Phi_h^\star - \tilde F^\star + c_h + h\, \tilde\pi_h(\tilde f_h) ,
+\end{equation*}
+so that, by \eqref{eq: gaussian smooth parts} and \eqref{eq: phi0 bounds}, $\Phi_h^\star - \tilde F^\star$ is in $C^4(\mathbb R^d)$ with bounded derivatives of orders $1$ to $4$, and
+\begin{equation}
+    \mathcal A (\widebar{\mathcal P}_h \tilde\phi_h + h \tilde f_h) = \mathcal A \phi_0 + \mathcal A (\Phi_h^\star - \tilde F^\star) .
+    \label{eq: gaussian A phi0 split}
+\end{equation}
+Since $\pi(x) \Le C e^{-m|x|^2/8}$ \citep[Lemma~11]{ye2026sglm} and $\nabla \pi = -\pi\, \nabla U$, integrating by parts gives
+\begin{equation*}
+    \pi\bigl( \nabla \mathcal C : \nabla^3 \phi_0 \bigr) = \pi\Bigl( \nabla^2 \phi_0 : \bigl( (\nabla U \cdot \nabla) \mathcal C - \Delta \mathcal C \bigr) \Bigr) .
+\end{equation*}
+Hence \eqref{eq: operator A} and \eqref{eq: sg coefficient} give
+\begin{equation}
+    \pi(\mathcal A \phi_0) = \frac18\, \pi\Bigl( \nabla^2 \phi_0 : \bigl( 4\, (\nabla U \cdot \nabla) \mathcal C - 3\, \Delta \mathcal C + 2\, \mathcal C\, \nabla^2 U \bigr) \Bigr) = \mathsf K^{\mathrm{SG}}(f) .
+    \label{eq: gaussian coefficient identity}
+\end{equation}
+Integrating by parts gives $\pi(\mathcal A (\Phi_h^\star - \tilde F^\star)) = \int_{\mathbb R^d} (\Phi_h^\star - \tilde F^\star)\, \mathcal A^* \pi\, \D x$, where $\mathcal A^*$ is the adjoint in $L^2(\mathbb R^d)$, and
+\begin{equation}
+    \mathcal A^* \pi = \frac18 \sum_{i,j=1}^d \partial_i \partial_j \bigl( (\Delta \mathcal C)_{ij}\, \pi \bigr) - \frac12 \sum_{i,j,k=1}^d \partial_i \partial_j \partial_k \bigl( \partial_k \mathcal C_{ij}\, \pi \bigr) + \frac14 \sum_{i,j=1}^d \partial_i \partial_j \bigl( (\mathcal C\, \nabla^2 U)_{ij}\, \pi \bigr) .
+    \label{eq: gaussian A adjoint}
+\end{equation}
+Since $\nabla \pi = -\pi\, \nabla U$, \eqref{eq: gaussian A adjoint}, \eqref{eq: covariance derivatives} and \eqref{eq: U bounds} give $|(\mathcal A^* \pi)(x)| \Le C (1 + |x|)^3\, \pi(x)$. Hence \eqref{eq: gaussian A phi0 split}, \eqref{eq: gaussian coefficient identity}, the bound on $\Phi_h^\star$ in \eqref{eq: Phi0}, the bound \eqref{eq: F bound} on $\tilde F^\star$ and the moments of $\pi$ \citep[Lemma~11]{ye2026sglm} give
+\begin{equation*}
+    \Bigl| \pi\bigl( \mathcal A (\widebar{\mathcal P}_h \tilde\phi_h + h \tilde f_h) \bigr) - \mathsf K^{\mathrm{SG}}(f) \Bigr| = \Bigl| \pi\bigl( \mathcal A (\Phi_h^\star - \tilde F^\star) \bigr) \Bigr| \Le C L h ,
+\end{equation*}
+which, with \eqref{eq: gaussian mean comparison}, gives \eqref{eq: coefficient convergence}.
+\end{proof}
