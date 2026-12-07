@@ -1,5 +1,6 @@
 # Nonconvex stochastic gradient sampling at second order accuracy via noise correction
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.02923-b31b1b.svg)](https://arxiv.org/abs/2612.02923)
 [![Paper: CC BY 4.0](https://img.shields.io/badge/Paper-CC_BY_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](Codes/LICENSE)
 [![Julia 1.13.4](https://img.shields.io/badge/Julia-1.13.4-9558B2.svg)](https://julialang.org)
