@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Compute the paper metrics from the included reference and method summaries."""
+"""Compute the paper metrics from the generated reference and method summaries."""
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
@@ -13,7 +14,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 FORMAL = ROOT / "outputs" / "formal_sampling"
-REFERENCE = ROOT / "outputs" / "reference"
+REFERENCE_RUN = ROOT / "outputs" / "reference_run"
+PAPER_REFERENCE_DRAWS = 200_000
 OUTPUT = ROOT / "outputs" / "results"
 METHODS = ["CC-SGLM", "SGLM", "CC-SGLD", "SGLD"]
 EXPECTED_SEEDS = list(range(202624000, 202624020))
@@ -79,14 +81,25 @@ def write_csv(path, header, rows):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--reference-run", type=Path, default=REFERENCE_RUN,
+        help="NUTS run directory (the --output path used by 02_reference.py)",
+    )
+    args = parser.parse_args()
+    snapshot = args.reference_run / "snapshots" / f"draws_{PAPER_REFERENCE_DRAWS:09d}"
+    diagnostics_path = snapshot / "reference_diagnostics.json"
+    summary_path = snapshot / "reference_summary.npz"
+    for path in (diagnostics_path, summary_path):
+        if not path.is_file():
+            parser.error(f"Missing {path}. Run or resume 02_reference.py to 200,000 draws per chain.")
+
     config = yaml.safe_load((ROOT / "config.yaml").read_text())
-    diagnostics_path = REFERENCE / "reference_diagnostics.json"
-    summary_path = REFERENCE / "reference_summary.npz"
     diagnostics = json.loads(diagnostics_path.read_text())
-    if diagnostics["draws_per_chain"] != 200_000 or diagnostics["chains"] != 4:
+    if diagnostics["draws_per_chain"] != PAPER_REFERENCE_DRAWS or diagnostics["chains"] != 4:
         raise ValueError("Expected four NUTS chains with 200,000 draws each")
     if not diagnostics["paper_scale_adequate"]:
-        raise ValueError("The included reference did not pass its accuracy criteria")
+        raise ValueError("The reference snapshot did not pass its accuracy criteria")
     with np.load(summary_path, allow_pickle=False) as data:
         reference_variance = np.asarray(data["pixel_variance"], dtype=np.float64)
         reference_observable = np.asarray(data["observable_mean"], dtype=np.float64)
@@ -173,7 +186,7 @@ def main():
     result = {
         "reference": {
             "chains": 4,
-            "draws_per_chain": 200_000,
+            "draws_per_chain": PAPER_REFERENCE_DRAWS,
             "summary_sha256": sha256(summary_path),
             "diagnostics_sha256": sha256(diagnostics_path),
         },

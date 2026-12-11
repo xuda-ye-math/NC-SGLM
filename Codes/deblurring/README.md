@@ -33,12 +33,17 @@ The NUTS reference requires the pinned JAX/NumPyro versions in this environment.
 
 ## Reproduce the reported tables and figures
 
-The generated target (`outputs/prepared/`), NUTS reference summary (`outputs/reference/`), and four-method sampling summaries (`outputs/formal_sampling/`, ~128 MiB) are omitted from the repository to keep it lightweight. To regenerate all outputs from scratch:
+The generated target (`outputs/prepared/`), NUTS reference run (`outputs/reference_run/`), and four-method sampling summaries (`outputs/formal_sampling/`, ~128 MiB) are omitted from the repository to keep it lightweight. To regenerate all outputs from scratch:
 
 ```bash
 python scripts/01_prepare.py
 pytest -q
-python scripts/02_reference.py --output outputs/reference_run
+python scripts/02_reference.py
+```
+
+If the reference run reaches its wall-time limit before 200,000 retained draws per chain, repeat `python scripts/02_reference.py --resume` until it completes. Before running the remaining commands, check that `outputs/reference_run/snapshots/draws_000200000/reference_diagnostics.json` reports `paper_scale_adequate: true`. The analysis reads this snapshot directly; no files need to be copied.
+
+```bash
 python scripts/03_formal_sampling.py --mode formal --method all --workers 10 --output outputs/formal_sampling
 python scripts/04_analyze.py
 python scripts/05_plot.py
@@ -85,13 +90,14 @@ Use `--cpu-list` to pin one logical CPU per worker. The formal runner checkpoint
 The reference runner commits one 2,000-draw-per-chain transaction at a time. Its state and every committed chunk are sufficient for exact continuation:
 
 ```bash
-python scripts/02_reference.py --output /path/with/enough/space
-python scripts/02_reference.py --output /path/with/enough/space --resume
+python scripts/02_reference.py --output /path/to/reference_run
+python scripts/02_reference.py --output /path/to/reference_run --resume
+python scripts/04_analyze.py --reference-run /path/to/reference_run
 ```
 
 The default wall budget is six hours per invocation and the default stopping point is 200,000 retained draws per chain. A termination signal is handled after the current transaction is committed. Prefix summaries and diagnostic criteria are written below `snapshots/draws_*`.
 
-The included `outputs/reference/reference_summary.npz` is the accepted compact summary, not the raw NUTS trajectory. It contains the reference pixel means and variances, the 32 reference expectations, their MCSEs, and 16 replicate summaries needed for later uncertainty calculations. The raw transactional files are intentionally omitted because they are large; a new raw run remains resumable at its chosen output path.
+For the reported tables, `04_analyze.py` reads `reference_summary.npz` and `reference_diagnostics.json` from `snapshots/draws_000200000/` under the selected run directory. It uses that snapshot even if the run was extended beyond 200,000 draws. The compact summary contains the reference pixel means and variances, the 32 reference expectations, their MCSEs, and 16 replicate summaries. Neither the reference run nor its snapshots are included in the repository.
 
 ## Data and code map
 
@@ -106,4 +112,4 @@ The included `outputs/reference/reference_summary.npz` is the accepted compact s
 - `scripts/05_plot.py`: the task illustration and accuracy figure.
 - `outputs/results`: reported tables, curves, and figures.
 
-The generated sampling outputs (`outputs/prepared/`, `outputs/reference/`, and `outputs/formal_sampling/`) are excluded from the repository; the scripts above regenerate them.
+The generated sampling outputs (`outputs/prepared/`, `outputs/reference_run/`, and `outputs/formal_sampling/`) are excluded from the repository; the scripts above regenerate them.
